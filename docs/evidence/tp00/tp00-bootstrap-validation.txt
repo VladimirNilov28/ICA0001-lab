@@ -1,0 +1,97 @@
+TP00 bootstrap validation - Issue #2
+Machine: developer workstation (Windows 11, Git Bash); not a lab VM
+Date: 2026-12-03 01:16:19 +0200
+Question: do the bootstrap files pass the repository checks, and is the report convertible to a searchable PDF?
+Scope: repository files only. No VM or Proxmox host was touched.
+
+== 1. Tool versions ==
+
+$ bash --version
+GNU bash, version 5.3.15(2)-release (x86_64-pc-cygwin)
+Copyright (C) 2025 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+
+This is free software; you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+[exit code: 0]
+
+$ shellcheck --version
+ShellCheck - shell script analysis tool
+version: 0.11.0
+license: GNU General Public License, version 3
+website: https://www.shellcheck.net
+[exit code: 0]
+
+$ bats --version
+Bats 1.14.0
+[exit code: 0]
+
+$ make --version
+GNU Make 4.4.1
+Built for Windows32
+Copyright (C) 1988-2023 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+[exit code: 0]
+pandoc: pandoc 3.14
+
+== 2. make verify (REQUIRE_TOOLS=1) ==
+
+$ make verify REQUIRE_TOOLS=1
+bash -n OK: scripts/dev/check-docs.sh
+shellcheck OK
+1..4
+ok 1 broken relative link is reported
+ok 2 valid relative link, anchor and external link pass
+ok 3 private key marker is detected
+ok 4 missing required files are reported
+test: tests/integration are lab-only and are NOT run by make
+docs check: OK (required files, local links, secret patterns)
+verify: repository checks finished
+verify: lab environment verification (TP01-TP06 on the VMs) is NOT IMPLEMENTED yet
+[exit code: 0]
+
+== 3. Line endings: files containing a CR byte (expect none) ==
+$ grep -rlIP '\r' . --exclude-dir=.git
+[exit code: 1 ; 1 means no match]
+
+== 4. Mermaid diagrams render (mermaid-cli, 5 blocks from README.md and docs/*.md) ==
+blocks/docs_architecture.md_0.mmd -> rendered
+blocks/docs_architecture.md_1.mmd -> rendered
+blocks/docs_architecture.md_2.mmd -> rendered
+blocks/docs_roadmap.md_0.mmd -> rendered
+blocks/README.md_0.mmd -> rendered
+
+== 5. docs/report.md -> searchable PDF (Pandoc 3.14 -> HTML -> Edge headless print) ==
+PDF size (bytes): 199071
+$ pdftotext report.pdf - | grep -c "Kontrollimine ja testimine"
+6
+(expected 6: one heading per TP01-TP06; text is extractable and searchable)
+
+== 6. External link check (HTTP status, unauthenticated curl) ==
+URLs found in README/AGENTS/CONTRIBUTING/docs: 46
+Result: all returned 200 except the 7 GitHub Project boards, which return 404 to
+unauthenticated requests because the boards are private. Verified with gh instead:
+project 12: public=false url=https://github.com/users/VladimirNilov28/projects/12
+project 13: public=false url=https://github.com/users/VladimirNilov28/projects/13
+project 14: public=false url=https://github.com/users/VladimirNilov28/projects/14
+project 15: public=false url=https://github.com/users/VladimirNilov28/projects/15
+project 16: public=false url=https://github.com/users/VladimirNilov28/projects/16
+project 17: public=false url=https://github.com/users/VladimirNilov28/projects/17
+project 18: public=false url=https://github.com/users/VladimirNilov28/projects/18
+milestone 1: ICA0001 — Course Submission due=2026-12-11T00:00:00Z state=open
+repository visibility: PUBLIC
+
+== 7. git status before staging ==
+?? .editorconfig
+?? .gitattributes
+?? .github/
+?? .gitignore
+?? AGENTS.md
+?? CONTRIBUTING.md
+?? Makefile
+?? README.md
+?? docs/
+?? scripts/
+?? tests/

@@ -1,0 +1,109 @@
+# ICA0001 lab repository
+# Sanitized evidence (docs/evidence/**/*.txt, *.md, *.png) is intentionally NOT ignored.
+
+# --- Secrets and credentials -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+*.gpg
+*.asc
+*.token
+secrets/
+credentials*
+# SSH private keys (public keys *.pub are allowed when sanitized/needed)
+id_rsa
+id_rsa_*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+!id_*.pub
+*_ed25519
+*_rsa
+known_hosts
+known_hosts.old
+authorized_keys
+# Password databases and hashes
+shadow
+shadow-
+gshadow
+gshadow-
+passwd-
+
+# --- Unredacted evidence and raw logs ---------------------------------------
+*.log
+docs/evidence/**/raw/
+docs/evidence/**/*.raw
+docs/evidence/**/*.unredacted*
+private/
+auth.log*
+
+# --- VM disks, backups, installation media ----------------------------------
+*.qcow2
+*.vmdk
+*.vdi
+*.vhd
+*.vhdx
+*.img
+*.raw
+*.ova
+*.ovf
+*.vma
+*.vma.*
+vzdump-*
+*.iso
+*.bak
+*.backup
+backups/
+
+# --- Local course materials (copyrighted; never commit) ---------------------
+*.rar
+*.7z
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+Lab_ICA0001/
+course-materials/
+*.pdf
+
+# --- Build artifacts and generated reports ----------------------------------
+build/
+dist/
+out/
+site/
+report.pdf
+report.html
+
+# --- Temporary files --------------------------------------------------------
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.cache/
+tmp/
+.bats-tmp/
+
+# --- OS files ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+
+# --- IDE and editor files ---------------------------------------------------
+.vscode/
+.idea/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+.fleet/
+.zed/
+
+# --- Local AI agent state ---------------------------------------------------
+.claude/settings.local.json
+.hermes/
