@@ -57,9 +57,9 @@ survives a full shutdown and restart. Defences are oral and are not represented 
 | ENG-07 | Report renders as searchable PDF | [#2](https://github.com/VladimirNilov28/ICA0001-lab/issues/2) | [report.md](report.md) | [tp00-bootstrap-validation.txt](evidence/tp00/tp00-bootstrap-validation.txt) | Verified (skeleton only) |
 | ENG-08 | Public visibility reviewed | [#2](https://github.com/VladimirNilov28/ICA0001-lab/issues/2) | README Security section | [tp00-bootstrap-validation.txt](evidence/tp00/tp00-bootstrap-validation.txt) | Verified (reported, not changed) |
 | ENG-09 | Evidence and actual results recorded; no credentials or private keys committed | [#2](https://github.com/VladimirNilov28/ICA0001-lab/issues/2) | `.gitignore`, `make docs` | [tp00-bootstrap-validation.txt](evidence/tp00/tp00-bootstrap-validation.txt) | Verified |
-| ENG-10 | CI runs unprivileged checks | [#3](https://github.com/VladimirNilov28/ICA0001-lab/issues/3) | [ci.yml](../.github/workflows/ci.yml) | - | In Progress |
-| ENG-11 | Local commands documented | [#3](https://github.com/VladimirNilov28/ICA0001-lab/issues/3) | [CONTRIBUTING.md](../CONTRIBUTING.md), Makefile | - | In Progress |
-| ENG-12 | Optional work does not delay course submission | [#3](https://github.com/VladimirNilov28/ICA0001-lab/issues/3), [#35](https://github.com/VladimirNilov28/ICA0001-lab/issues/35) | Optional issues are deferred, see [roadmap.md](roadmap.md) | - | Not Started |
+| ENG-10 | CI runs unprivileged checks | [#3](https://github.com/VladimirNilov28/ICA0001-lab/issues/3) | [ci.yml](../.github/workflows/ci.yml) | [tp00-ci-run.txt](evidence/tp00/tp00-ci-run.txt) | Verified |
+| ENG-11 | Local commands documented | [#3](https://github.com/VladimirNilov28/ICA0001-lab/issues/3) | [CONTRIBUTING.md](../CONTRIBUTING.md), Makefile | [tp00-bootstrap-validation.txt](evidence/tp00/tp00-bootstrap-validation.txt) | Verified |
+| ENG-12 | Optional work does not delay course submission | [#3](https://github.com/VladimirNilov28/ICA0001-lab/issues/3) | Done in the bootstrap session (about the 0.75 h estimate); #35 stays deferred, see [roadmap.md](roadmap.md) | - | Verified (#3 only) |
 
 ## Course criteria (TP01-TP06)
 

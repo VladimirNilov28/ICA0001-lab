@@ -1,0 +1,21 @@
+TP00 CI evidence - Issue #3
+Source: GitHub Actions, workflow CI, commit 01682bd4ed1b8edaea4191e4f0dd02be6f6c232e (push to main)
+Date retrieved: 2026-12-03 01:18:54 +0200
+Question: did the unprivileged CI checks run and pass on a hosted runner?
+
+$ gh run view 46993263113 --json status,conclusion,url,jobs
+run: status=completed conclusion=success
+url: https://github.com/VladimirNilov28/ICA0001-lab/actions/runs/46993263113
+job: verify conclusion=success
+  step: Set up job -> success
+  step: Check out repository -> success
+  step: Install tools -> success
+  step: Show tool versions -> success
+  step: Lint (bash -n and ShellCheck) -> success
+  step: Unit tests (Bats) -> success
+  step: Documentation validation -> success
+  step: Post Check out repository -> success
+  step: Complete job -> success
+
+Proves: lint (bash -n, ShellCheck), Bats unit tests and docs validation ran on ubuntu-latest and passed.
+Does not prove: anything about lab VMs; tests/integration are never run on hosted CI.
