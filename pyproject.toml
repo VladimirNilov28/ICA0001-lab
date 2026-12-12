@@ -1,0 +1,6 @@
+[tool.pytest.ini_options]
+# Plain `pytest` runs only the local tests. Remote checks are explicit:
+#   pytest checks --target NAME --lab N
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"

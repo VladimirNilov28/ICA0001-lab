@@ -1,7 +1,9 @@
 name: CI
 
-# Unprivileged checks only. Integration tests that need root or the lab VMs
-# (tests/integration) are never run on hosted runners.
+# Local tests only. This workflow never connects to the lab network, Proxmox,
+# Tailscale or any VM: remote checks (`pytest checks ...`) are run by hand from
+# the MacBook. The course materials are not in the repository, so tests that
+# need them skip here.
 
 on:
   push:
@@ -16,29 +18,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install tools
         run: |
+          pip install -r requirements.txt
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends shellcheck bats
+          sudo apt-get install -y --no-install-recommends shellcheck
 
-      - name: Show tool versions
-        run: |
-          bash --version | head -n 1
-          shellcheck --version | sed -n '2p'
-          bats --version
+      - name: Tests (runner with a fake ssh, repo hygiene, project scripts)
+        run: python -m pytest
 
-      - name: Lint (bash -n and ShellCheck)
-        run: make lint REQUIRE_TOOLS=1
-
-      - name: Unit tests (Bats)
-        run: make test REQUIRE_TOOLS=1
-
-      - name: Documentation validation
-        run: make docs
+      - name: Report assembly
+        run: bash scripts/build-report.sh

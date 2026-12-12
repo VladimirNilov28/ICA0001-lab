@@ -1,159 +1,104 @@
-# ICA0001 Linux Infrastructure Lab
+# ICA0001 lab workbench
 
-Laboratory project for ICA0001 - Operating Systems (TalTech), built as a reproducible,
-evidence-driven Linux infrastructure portfolio. Academic requirements always take priority over
-optional engineering improvements.
-
-- Repository: <https://github.com/VladimirNilov28/ICA0001-lab>
-- Submission deadline: 11 December 2026
-- Submission milestone: [ICA0001 - Course Submission](https://github.com/VladimirNilov28/ICA0001-lab/milestone/1)
-
-## Project status
-
-**Bootstrap phase.** The repository contains documentation, templates and lightweight local checks only.
-No virtual machine has been provisioned, the Proxmox host has not been inspected or modified, and no
-TP01-TP06 laboratory work has been done. Everything described under "Infrastructure architecture" is
-**planned**, not implemented.
-
-| Area | State |
-|---|---|
-| Repository structure, templates, traceability matrix | Implemented (Issue #2) |
-| Local checks and CI (`make verify`, GitHub Actions) | Implemented for repository files only (Issue #3, optional) |
-| Proxmox host inventory and administrative access | Not started (Issue #1) |
-| Laboratory work TP01-TP06 | Not started |
-| Final report (searchable PDF) | Skeleton only: `docs/report.md` |
-
-## Project overview
-
-The course asks for an Ubuntu LTS workstation and server that are manageable, secure and recoverable,
-documented so that a second administrator can verify them. Assessment (per the course lecture slides):
-documentation 20 points, combined mid-term defence 40 points, final defence 40 points; at least 51 points
-and every sub-threshold are required.
-
-This project does the assessed work (TP01-TP06) on a Proxmox VE hypervisor and keeps every claim tied to
-real command output. TP00 is an engineering preparation phase and is not an assessed laboratory.
-
-## Engineering objectives
-
-1. Satisfy every mandatory course criterion, traced in [docs/requirements.md](docs/requirements.md).
-2. Keep evidence real, sanitized and linked to a requirement ID and a GitHub Issue.
-3. Make changes reversible: back up before overwriting, keep a console recovery path.
-4. Prefer simple, native Linux tooling and Bash; automate only what the course requires.
-5. Produce one consolidated document ([docs/report.md](docs/report.md)) that renders to a searchable PDF.
-
-## Technology stack
-
-| Layer | Choice | Status |
-|---|---|---|
-| Hypervisor | Proxmox VE with QEMU/KVM | Proposed, see [ADR-0001](docs/decisions/0001-proxmox-kvm-virtualization.md) |
-| Guest OS | Ubuntu LTS (release per the current syllabus), UEFI firmware | Planned |
-| Access and security | OpenSSH (Ed25519 keys), UFW, sudoers, systemd hardening options | Planned (TP03-TP05) |
-| Automation | Bash, `rsync`, `sha256sum`, systemd service and timer | Planned (TP05-TP06) |
-| Repository checks | Bash, ShellCheck, Bats, GNU Make, GitHub Actions | Implemented |
-| Documentation | Markdown, Mermaid; Pandoc is a possible PDF route | Implemented (content pending) |
-
-Terraform, OpenTofu, Ansible, Kubernetes, Prometheus, Grafana, Packer and custom frameworks are out of
-scope until after the academic deadline.
-
-## Infrastructure architecture
-
-Planned design. Names, addresses, bridges, VM IDs, disks and resource sizes are **TBD** until the real
-environment has been inspected (Issue #1). Details: [docs/architecture.md](docs/architecture.md).
-
-```mermaid
-flowchart LR
-  admin[Administrator]
-  ext[External network]
-  subgraph pve[Proxmox VE host - TBD]
-    wan[External bridge - TBD]
-    lab[Isolated lab bridge - TBD]
-    ws[Ubuntu workstation VM]
-    srv[Ubuntu server VM]
-  end
-  bak[(Independent backup storage - TBD)]
-  admin -->|management access - TBD| pve
-  ext --- wan
-  wan --- ws
-  wan --- srv
-  ws --- lab
-  lab --- srv
-  pve -.->|VM backups| bak
-```
-
-## Repository structure
-
-Target structure; directories are created when they receive meaningful content.
+Do the six ICA0001 labs, run the course checks from your MacBook over SSH, and keep honest notes that
+become one final document. Course materials live in `docs/Lab_ICA0001/` (local only, not in Git).
+Repository: <https://github.com/VladimirNilov28/ICA0001-lab>
 
 ```text
-ICA0001-lab/
-  .github/            CI workflow, issue and pull request templates
-  docs/
-    architecture.md   planned architecture (TBD items marked)
-    requirements.md   requirements traceability matrix
-    report.md         source of the final report (Estonian)
-    roadmap.md        phases, issues, order
-    decisions/        Architecture Decision Records
-    templates/        ADR and evidence/test record templates
-    evidence/tp00..tp06/   sanitized evidence per phase
-  scripts/dev/        repository checks (no infrastructure changes)
-  tests/unit/         unprivileged Bats tests
-  AGENTS.md           rules for AI coding agents
-  CONTRIBUTING.md     workflow and conventions
-  Makefile            help, lint, test, verify, docs, clean
+MacBook: repo + pytest + ssh ──(Tailscale/SSH)──> lab VMs (VyOS, Linux Server, Linux Client on Proxmox)
+   │ sends a .sh script on the SSH connection, gets output + exit status back
+   └ keeps the result in results/ (ignored); you copy sanitized parts into labs/labNN/evidence/
 ```
 
-Planned later, when lab work needs them: `infrastructure/{proxmox,network,storage}`,
-`configs/{netplan,ssh,ufw,sudoers,systemd}`, `scripts/{setup,health,backup}`, `tests/integration`,
-`docs/{runbooks,diagrams}`.
+No check script is installed on a VM. Self-contained scripts go through `bash -s` (nothing written); scripts that
+need sibling files (the teacher scripts) are streamed into a `mktemp -d` directory that a trap removes on exit.
 
-## Laboratory roadmap
+## Status
 
-The project boards are private (not visible without signing in as the owner).
+Everything is `NOT STARTED` / `NOT RUN`. **Blocker:** the six teacher scripts source
+`lib/ica0001-check-lib.sh`, which is not in the provided materials, so they are reported `BLOCKED` until you get it from
+the instructor ([docs/course-notes.md](docs/course-notes.md)). VM roles and topology are `TODO: verify`
+([docs/infrastructure.md](docs/infrastructure.md)). Per-lab status and the old GitHub plan:
+[docs/roadmap.md](docs/roadmap.md).
 
-| Phase | Project board | Scope |
-|---|---|---|
-| TP00 - Environment & Infrastructure | [Project 12](https://github.com/users/VladimirNilov28/projects/12) | Proxmox host preparation, repository bootstrap, optional CI (not assessed) |
-| TP01 - Virtualization & OS Provisioning | [Project 13](https://github.com/users/VladimirNilov28/projects/13) | Verified ISO, two Ubuntu VMs, baseline, SSH key, VM backup and restore |
-| TP02 - Linux CLI & Filesystems | [Project 14](https://github.com/users/VladimirNilov28/projects/14) | Practice dataset, find/grep, streams, filesystems |
-| TP03 - Package Management & Access Control | [Project 15](https://github.com/users/VladimirNilov28/projects/15) | APT, users and groups, shared directories, sudo |
-| TP04 - Networking & System Hardening | [Project 16](https://github.com/users/VladimirNilov28/projects/16) | Netplan, SSH key auth and hardening, UFW |
-| TP05 - Systemd & Observability | [Project 17](https://github.com/users/VladimirNilov28/projects/17) | Processes, health service and timer, journals |
-| TP06 - Automation & Disaster Recovery | [Project 18](https://github.com/users/VladimirNilov28/projects/18) | Idempotent provisioning, backup/restore scripts, diagnosis, peer review, final report |
+## Set up once (on the MacBook)
 
-Issue-level plan: [docs/roadmap.md](docs/roadmap.md).
+```bash
+python3 --version                      # needs 3.11 or newer
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt        # just pytest
+cp targets.example.toml targets.toml   # optional; edit names (ignored by Git)
+ssh ica-server true                    # once per VM: accept the host key yourself
+```
 
-## Development workflow
+Host names, users, keys and addresses go in `~/.ssh/config` (use the agent), never in the repository.
+`--target NAME` is a key in `targets.toml` or directly an ssh alias. Runs use `BatchMode=yes` (no password prompts) and the
+normal host-key checking; they never use `sudo`, `sshpass` or agent forwarding.
 
-Each GitHub Issue follows the loop defined in [AGENTS.md](AGENTS.md): read the issue and the matching
-course material, inspect the real environment, implement, verify, capture actual evidence, update the
-documentation, review the diff, commit with a Conventional Commit referencing the issue, and update the
-issue and project. An issue is closed only when its acceptance criteria are satisfied.
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Running checks
 
-## Testing and verification strategy
+```bash
+pytest                                              # local unit/repo tests only; never touches a VM
+pytest checks --target server --collect-only -q     # list what WOULD run (no connection)
+pytest checks --target server --lab common          # which machine answered? (read-only)
+pytest checks --target server --lab 1               # everything for lab 1 (teacher + project scripts)
+pytest checks --target server --lab 4 --kind teacher
+pytest checks --target server --lab 1 --lab 2       # several labs
+pytest checks --target server --lab 6 --kind teacher --script-args "/path/on/the/vm"
+```
 
-- Repository checks (unprivileged, run locally and in CI): `make lint`, `make test`, `make docs`,
-  `make verify`. Missing optional tools are reported as `SKIPPED` locally; CI requires them.
-- Laboratory verification happens inside the lab VMs only, using the course criteria
-  (see [docs/requirements.md](docs/requirements.md)) and the templates in
-  [docs/templates/](docs/templates/). Privileged integration tests never run on hosted CI.
-- A requirement is complete only after the result survives a full shutdown and restart, as the course
-  requires, and evidence records expected versus observed results.
-- Lab environment verification via `make verify` is **not implemented** yet.
+Each run prints the script's output and the exit status, and saves `results/<lab>/<UTC time>_<target>_<script>.txt`
+(target name, script, kind, mode, timestamp, duration, exit status, stdout, stderr).
+`PASS` = remote exit status 0, `FAIL` = non-zero (the remote status is preserved and shown), `BLOCKED`/skipped = no verdict
+(missing library, ssh error 255, timeout). Exit 0 is **not** "everything is fine": read the WARN lines, and see what the
+script does not cover in the lab's guide.
 
-## Security considerations
+## Working on a lab
 
-- The repository is **public**. Publishing laboratory solutions can conflict with academic integrity and
-  publication rules; the owner should confirm with the instructor before lab work is committed.
-  Visibility has not been changed.
-- Never committed: passwords, tokens, SSH private keys, password hashes, VM images or backups,
-  unredacted authentication logs, personal data, original course materials.
-  `.gitignore` and `make docs` guard against the common cases; neither replaces manual review.
-- Proxmox management access must not be exposed more than necessary; firewall changes keep a console
-  recovery path. No licence has been added pending the owner's decision.
+1. Read `labs/labNN/guide.md` (steps in order, why each step, what the checks cover).
+2. Do the steps on the right VM(s); write in `labs/labNN/notes.md` as you go.
+3. Run the checks (above), read the output.
+4. Save sanitized evidence in `labs/labNN/evidence/`; say what it proves and does not prove.
+5. Update the notes' tables and criteria; work through the "Before marking this lab complete" list.
 
-## Links
+Details, evidence naming and the sanitization checklist: [docs/workflow.md](docs/workflow.md).
+New notes start from [labs/TEMPLATE.md](labs/TEMPLATE.md) (the six lab files already follow it).
 
-- Issues: <https://github.com/VladimirNilov28/ICA0001-lab/issues>
-- Milestone: <https://github.com/VladimirNilov28/ICA0001-lab/milestone/1>
-- Projects: see the roadmap table above.
+## Final document
+
+`make report` assembles `labs/00-front.md`, `labs/lab01..06/notes.md`, `labs/99-sources-and-ai.md` into `build/report.md`
+(one source, no duplicate reports); see [docs/workflow.md](docs/workflow.md) for the PDF step.
+
+## Layout
+
+```text
+README.md  AGENTS.md  Makefile  pyproject.toml  requirements.txt  targets.example.toml
+labs/
+  TEMPLATE.md              note template
+  00-front.md  99-sources-and-ai.md    document front matter, sources and AI use
+  lab01 … lab06/           guide.md (course guide) · notes.md (YOUR section) · evidence/
+checks/                    project .sh checks: checks/<lab or common>/*.sh, plus the pytest entry (test_remote.py)
+labcheck/runner.py         the SSH runner
+tests/                     local tests: runner (fake ssh), repo hygiene, project scripts
+scripts/build-report.sh    notes -> build/report.md
+docs/
+  Lab_ICA0001/             course materials, teacher scripts (local only, ignored; checksums in Lab_ICA0001.sha256)
+  course-notes.md          what the scripts do, discrepancies, open decisions
+  infrastructure.md        your VMs and topology (TODO: verify)
+  workflow.md              lab loop, evidence rules, final document
+  roadmap.md               lab order, status, old GitHub plan mapping (needs revision)
+results/  build/  targets.toml    generated or personal; ignored by Git
+```
+
+## Adding a project check
+
+Put a read-only `.sh` in `checks/<lab>/` (`01`..`06` or `common`). Keep it self-contained (no `$0`, no sourcing, no
+reading stdin) so it runs through `bash -s` and leaves nothing behind. `pytest` runs `bash -n` and ShellCheck (if installed) on it.
+
+## Safety
+
+- Never commit secrets, keys, tokens, hashes, unredacted logs, VM images or the course PDFs/scripts.
+- The repository is **public**: publishing lab solutions may conflict with academic-integrity rules; confirm with the
+  instructor before committing real lab work. Visibility is unchanged; no licence has been added.
+- Do not change the Proxmox host without explicit authorization; keep a console path while changing SSH, Netplan or
+  firewall rules. GitHub Actions runs only `pytest` and never reaches your lab network. More in [AGENTS.md](AGENTS.md).

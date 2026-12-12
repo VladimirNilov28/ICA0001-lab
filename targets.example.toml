@@ -1,0 +1,23 @@
+# Copy to targets.toml (ignored by Git) and edit. Optional: without this file,
+# `--target NAME` uses NAME directly as an ssh alias from ~/.ssh/config.
+#
+# Host names, addresses, users and keys belong in ~/.ssh/config, never here.
+# `ssh` = the Host alias to connect to. `env` = variables exported on the VM
+# for each script run (no secrets).
+#
+# Target names and roles below are placeholders. TODO: verify against the real lab.
+
+[server]
+ssh = "ica-server"        # TODO: verify alias in ~/.ssh/config
+
+[client]
+ssh = "ica-client"        # TODO: verify alias in ~/.ssh/config
+
+[vyos]
+ssh = "ica-vyos"          # TODO: verify alias in ~/.ssh/config
+
+# Values the teacher scripts read (names from docs/course-notes.md). How the
+# teacher library loads them is unknown until the library is obtained, so this
+# is a placeholder:
+# [server.env]
+# ROLE = "server"
