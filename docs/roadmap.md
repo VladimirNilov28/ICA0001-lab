@@ -1,50 +1,37 @@
 # Roadmap
 
-Order follows the course sequence: each lab uses the previous labs' results (course map, `asukoht-suures-pildis.pdf`).
-Deadline: **TODO: verify** (earlier docs said 11 December 2026; not re-confirmed from the course materials).
-Academic requirements come first; anything else (CI polish, extra checks) waits.
+Follow the course order. Each lab uses earlier work where applicable; see the course map in the local materials. The lab guides and notes are the detailed working instructions. This page is a short status overview.
 
-## Status (the one place status is summarised; details live in each lab's notes)
+Course deadline: `TODO: verify`. Prioritize assessed course work; optional repository improvements come later.
 
-| Lab | Notes | Guide | Check scripts | Status |
-|---|---|---|---|---|
-| 1 Setup, installation, baseline | [notes](../labs/lab01/notes.md) | [guide](../labs/lab01/guide.md) | NOT RUN | NOT STARTED |
-| 2 Command line, files, help | [notes](../labs/lab02/notes.md) | [guide](../labs/lab02/guide.md) | NOT RUN | NOT STARTED |
-| 3 Software, users, permissions | [notes](../labs/lab03/notes.md) | [guide](../labs/lab03/guide.md) | NOT RUN | NOT STARTED |
-| 4 Network, firewall, SSH | [notes](../labs/lab04/notes.md) | [guide](../labs/lab04/guide.md) | NOT RUN | NOT STARTED |
-| 5 Processes, services, logs | [notes](../labs/lab05/notes.md) | [guide](../labs/lab05/guide.md) | NOT RUN | NOT STARTED |
-| 6 Scripting, backup, diagnostics | [notes](../labs/lab06/notes.md) | [guide](../labs/lab06/guide.md) | NOT RUN | NOT STARTED |
+## Lab status
 
-"NOT STARTED" is the recorded state of this repository: no lab step, check or VM inspection has been performed from it.
-Whether you did lab work elsewhere before the reorganisation is not known here; update the rows when you transfer real results.
+| Lab | Guide | Notes | GitHub issue | Course checks | Status |
+|---|---|---|---|---|---|
+| 1 — Setup and baseline | [Guide](../labs/lab01/guide.md) | [Notes](../labs/lab01/notes.md) | [#4](https://github.com/VladimirNilov28/ICA0001-lab/issues/4) | NOT RUN | NOT STARTED |
+| 2 — CLI and filesystems | [Guide](../labs/lab02/guide.md) | [Notes](../labs/lab02/notes.md) | [#8](https://github.com/VladimirNilov28/ICA0001-lab/issues/8) | NOT RUN | NOT STARTED |
+| 3 — Packages and access | [Guide](../labs/lab03/guide.md) | [Notes](../labs/lab03/notes.md) | [#13](https://github.com/VladimirNilov28/ICA0001-lab/issues/13) | NOT RUN | NOT STARTED |
+| 4 — Networking, SSH and firewall | [Guide](../labs/lab04/guide.md) | [Notes](../labs/lab04/notes.md) | [#18](https://github.com/VladimirNilov28/ICA0001-lab/issues/18) | NOT RUN | NOT STARTED |
+| 5 — Processes, services and logs | [Guide](../labs/lab05/guide.md) | [Notes](../labs/lab05/notes.md) | [#23](https://github.com/VladimirNilov28/ICA0001-lab/issues/23) | NOT RUN | NOT STARTED |
+| 6 — Automation, backup and recovery | [Guide](../labs/lab06/guide.md) | [Notes](../labs/lab06/notes.md) | [#28](https://github.com/VladimirNilov28/ICA0001-lab/issues/28) | NOT RUN | NOT STARTED |
 
-## Before lab 1
+“NOT STARTED” reflects this repository’s notes. If you did work outside the repository, transfer only accurate results and evidence before changing the status.
 
-1. Read [course-notes.md](course-notes.md) (how the course scripts work, which criteria they do not test) and decide the `sudo` question for root-only checks.
-2. Fill the VM table in [infrastructure.md](infrastructure.md) from inspection, and resolve questions I-01..I-03.
-3. Confirm the final-document language and the deadline (D-09, D-10).
-4. Set up the check runner and run the harmless `--lab common` check once (README).
+## Current GitHub work plan
 
-## Old GitHub plan (needs revision)
+- [#36 — Document the real VM access path and roles](https://github.com/VladimirNilov28/ICA0001-lab/issues/36)
+- [#4, #8, #13, #18, #23, #28 — One step-by-step issue per lab](https://github.com/VladimirNilov28/ICA0001-lab/issues)
+- [#33 — Peer review and apply one correction](https://github.com/VladimirNilov28/ICA0001-lab/issues/33)
+- [#34 — Assemble and submit the consolidated report](https://github.com/VladimirNilov28/ICA0001-lab/issues/34)
+- [#35 — Local runner regression tests](https://github.com/VladimirNilov28/ICA0001-lab/issues/35) is complete.
 
-Read-only snapshot of the issue list (36 issues: #1-#3 closed, #4-#36 open) and the seven Projects (TP00-TP06). They were
-written for a different plan (provision two Ubuntu VMs from an ISO on a Proxmox host the project would prepare, with
-per-issue traceability to `docs/requirements.md`, `docs/evidence/tpNN/`, `infrastructure/proxmox/`, `docs/architecture.md`;
-none of those paths exist any more). Issues were **not** created, edited, closed or commented on; the owner revises them
-separately. Treat every row below as **needs revision**.
+The previous granular lab issues were consolidated into the six lab issues above and closed as duplicates. Issues #1–#3 remain closed historical setup tasks. The previous issue plan assumed the repository would provision a different environment; do not use that plan.
 
-| Old issues | Old title (short) | Now covered by | Conflict / reason to revise |
-|---|---|---|---|
-| #1 (closed), #2 (closed), #3 (closed) | TP00: Proxmox host, repo bootstrap, CI | - | #1 is closed but this repository holds no host inventory, console check or approval record (the old matrix said "Not Started"). Host changes need explicit authorization. Bootstrap and CI as described no longer exist |
-| #36 (open) | TP00: write docs about the real environment, `TODO: verify` for unknowns | [infrastructure.md](infrastructure.md) | Same intent; its checklist (hardware, Proxmox version, bridges, remote access path) is still unfilled |
-| #4-#7 | TP01 media, VMs, SSH key, backup/restore | Lab 1 | Assume provisioning from an ISO; actual VMs and topology differ (see [infrastructure.md](infrastructure.md)) |
-| #8-#12 | TP02 CLI and filesystems | Lab 2 | Re-map to the CH01-CH20 exercises |
-| #13-#17 | TP03 packages and access | Lab 3 | Re-map to the 24 exercises |
-| #18-#22 | TP04 network, SSH, UFW | Lab 4 | Assume the course's two-VM topology; the Tailscale/VyOS management path is not considered |
-| #23-#27 | TP05 systemd and logs | Lab 5 | Re-map to the 10 mandatory exercises |
-| #28-#34 | TP06 automation, DR, peer review, final report | Lab 6 and the final document | The report issue should point at the new assembly flow |
-| #35 | Optional Bash regression tests | `tests/` (pytest) | Superseded: Bats is not used |
+## Before running a course check
 
-The old 155-ID traceability matrix is not kept as a file: the same IDs (checked against the criteria PDFs) are now the
-`Criteria` table at the bottom of each `labs/labNN/notes.md`. The old per-ID issue mapping was derived from the issues, not
-from the course, and is dropped.
+1. Confirm the VM SSH alias and role from your real setup; unresolved details stay `TODO: verify` in [infrastructure notes](infrastructure.md).
+2. Read the relevant lab guide and the original course criteria in the local-only course folder.
+3. Run local runner tests on the MacBook with `pytest`.
+4. Run a course check only when you choose a target VM: `pytest remote --target <ssh-alias> --lab N`. Pytest sends the shell check over SSH; it does not install it on the VM.
+5. Read the complete output, including WARN lines. A passing exit code does not prove criteria the script does not check.
+6. Record actual results and link sanitized evidence in the lab notes.
