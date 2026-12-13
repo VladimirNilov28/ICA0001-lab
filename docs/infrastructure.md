@@ -1,59 +1,52 @@
 # Infrastructure
 
-## Working setup 
+Overview of the real lab environment. Task and lab status live in [../ICA0001-tracker.xlsx](../ICA0001-tracker.xlsx); lab
+procedures live in `labs/labNN/guide.md`.
+
+## Architecture
 
 ```text
-MacBook (this repository, pytest, ssh)
-   |  Tailscale + SSH  (path details: TODO: verify)
+MacBook (repository, pytest runner, SSH client)
+   |  Tailscale (installed on the Proxmox host only) + SSH
+   |  route to the guest VMs: TODO: verify
    v
-Home Proxmox host  ->  VyOS VM, Linux Server VM, Linux Client VM
+Proxmox host (Tailscale installed here)
+   |-- VyOS VM
+   |-- Linux Server VM
+   `-- Linux Client VM
 ```
 
-| Item | Value |
-| --- | --- |
-| Where the repository, notes, pytest and the `.sh` checks live | External machine with configured connection to proxmox (e.g MacBook) |
-| How checks reach a VM | `ssh` from the external machine; script text is sent from the external machine, output and exit status come back and are stored in `results/` (ignored by Git) |
-| What is installed on the VMs for checks | Nothing permanent; see "What a check leaves on a VM" in [course-notes.md](course-notes.md) |
-| SSH host names, users, keys, addresses | In `~/.ssh/config` on the MacBook, never in the repository |
+- The repository, the pytest runner and the SSH client run on the MacBook. The instructor has approved Proxmox for the lab.
+- Tailscale is installed on the Proxmox host only, not on the guest VMs. Tailscale therefore does not by itself give the
+  MacBook SSH access to the guests: that depends on a route or SSH configuration that is not yet verified
+  (`TODO: verify`). No method (subnet routing, ProxyJump, other) is assumed here.
+- Checks are sent from the MacBook over SSH; output and exit status come back into `results/` (ignored by Git). Nothing
+  permanent is installed on a VM; see [course-notes.md](course-notes.md).
+- SSH aliases, users, keys and addresses stay in `~/.ssh/config` and the ignored `config/targets.toml`, never in the repository.
 
 ## VMs
 
-| VM | Role | OS / version | Reached via | Network(s) | Notes |
-| --- | --- | --- | --- | --- | --- |
-| VyOS | router/firewall | 2026.10.01-0035-rolling | https://vyos.net/get/| NAT and lab network | The course materials do not mention VyOS |
-| Ubuntu Server | General-purpose Linux Server | 26.04.1 LTS | https://ubuntu.com/download/server | lab network | |
-| Ubuntu Desktop | Linux Client | 26.04.1 | https://ubuntu.com/download/desktop | lab network | |
-
-SSH alias per VM is configured locally in `config/targets.toml` (copy of [../config/targets.example.toml](../config/targets.example.toml)) and
-`~/.ssh/config`. Roles are not assumed: fill the table after inspecting each VM
-(`pytest remote --target NAME --lab common` shows what a machine calls itself).
-
-## What the course describes (example topology, not a requirement for yours)
-
-From the lab 1 and lab 4 materials (`docs/Lab_ICA0001/01`, `04`): two Ubuntu LTS VMs, a **workstation** that starts
-management connections and a **server** that offers services. Each has two adapters: adapter 1 NAT (outbound, DHCP) and
-adapter 2 an internal "lab" network. In the lab 4 example the server is `.10` and the workstation `.20` in a /24
-(`192.168.56.0/24`); those are example values, the materials say to use your own. Examples assume VirtualBox.
-
-## Differences and open questions
-
-Status of each question is kept in the tracker ([../ICA0001-tracker.xlsx](../ICA0001-tracker.xlsx)), "Tracked in" below.
-Until a question is answered here with observed output, treat it as `TODO: verify`.
-
-| # | Question | Why it matters | Tracked in |
+| VM | Role | OS / version | Network / access |
 | --- | --- | --- | --- |
-| I-01 | Which of your VMs plays the course's *workstation* and which the *server*? Likely Client and Server, not confirmed | The course scripts take `ROLE` (workstation/server); lab 1, 4, 6 criteria assume both | `#36 VM access path` |
-| I-02 | What is VyOS's role relative to the course's NAT + lab network? | Labs 1 and 4 ask you to identify which interface is NAT and which is the lab network, by address and route | `#36 VM access path` |
-| I-03 | Does the instructor accept Proxmox/KVM instead of the examples' VirtualBox, and what replaces OVA export/import for TP01-K17/K18 (backup archive and restore to a new VM ID?) | A checked deviation, not an approved one | `General` GEN-07 |
-| I-04 | Is UEFI (OVMF) configured for the VMs (TP01-K05)? | Confirm in the VM config and with `/sys/firmware/efi` | `#4 Lab 01 Baseline` TP01-K05 |
-| I-05 | Can the course scripts run on VyOS (Debian based)? | The library only WARNs when the OS is not Ubuntu, but many checks assume Ubuntu tools (apt, ufw, netplan, systemd) | `#36 VM access path` |
-| I-06 | Lab 4 asks you to restrict SSH to the lab network with UFW. Which network does your MacBook (Tailscale/SSH) arrive from? | A rule that excludes it cuts off your own management path | `#18 Lab 04 Network SSH` N04-11/12 |
-| I-07 | Does the lab 4 script's own SSH test in lab 4 (VM to server) work with your VM-to-VM paths? | It runs on the VM, not on the MacBook | `#18 Lab 04 Network SSH` (check row) |
+| VyOS | Virtual router/firewall | VyOS 2026.10.01-0035-rolling | NAT and lab network (`TODO: verify` interfaces); SSH route from MacBook: `TODO: verify` |
+| Linux Server | General-purpose Linux lab server | Ubuntu Server 26.04.1 LTS | Lab network (`TODO: verify`); SSH route from MacBook: `TODO: verify` |
+| Linux Client | Course workstation (`TODO: verify`; likely, not confirmed) | Ubuntu Desktop 26.04.1 | Lab network (`TODO: verify`); SSH route from MacBook: `TODO: verify` |
 
-## Safety rules for this environment
+Installation sources: <https://vyos.net/get/>, <https://ubuntu.com/download/server>, <https://ubuntu.com/download/desktop>.
 
-- Do not change the Proxmox host without explicit authorization for that exact change; record any approved change.
-- Keep a console path (Proxmox console) and a second logged-in session while changing SSH, Netplan or firewall rules.
-- Back up before overwriting a configuration (timestamped copy outside the edited directory) and note where it is.
-- A snapshot is a rollback aid, not an independent backup.
-- Do not expose the Proxmox management interface more than necessary.
+## Open points
+
+- MacBook-to-guest SSH route: `TODO: verify`.
+- Whether Linux Client and Linux Server map to the course's *workstation* and *server* roles (the course scripts take a
+  `ROLE` argument): `TODO: verify`.
+- VyOS's role relative to the course's NAT + lab network, and whether it routes between the other two VMs: `TODO: verify`.
+- Which network the MacBook's SSH arrives from, relevant before restricting SSH by firewall in lab 4: `TODO: verify`.
+- VyOS is Debian-based, not Ubuntu; the course scripts may only partly apply to it: `TODO: verify`.
+
+Until a point is confirmed with observed output, treat it as unverified. Differences from the course's VirtualBox example
+topology are recorded in [course-notes.md](course-notes.md).
+
+## Safety
+
+Rules for changing Proxmox, SSH, Netplan and firewalls (authorization, console path, backups, snapshots) are in
+[../AGENTS.md](../AGENTS.md) under "Infrastructure safety".
