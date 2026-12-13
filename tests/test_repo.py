@@ -15,7 +15,6 @@ from labcheck.runner import ROOT
 BASH = shutil.which("bash")
 needs_bash = pytest.mark.skipif(BASH is None, reason="needs bash")
 LAB_IDS = ["01", "02", "03", "04", "05", "06"]
-STATUSES = {"NOT RUN", "IN PROGRESS", "DONE", "FAIL", "BLOCKED"}
 
 
 def repo_files() -> list[Path]:
@@ -167,26 +166,14 @@ def test_lab_has_guide_notes_and_template_sections(lab):
     assert any(c.lab == lab for c in CHECKS), f"no check script for lab {lab}"
 
 
-def criteria_rows(notes: Path):
-    for line in notes.read_text(encoding="utf-8").splitlines():
-        if re.match(r"\| (TP0\d-K\d+|[NMPS]0\d-\d+A?) \|", line):
-            yield [c.strip() for c in line.strip().strip("|").split("|")]
-
-
-def test_criteria_tables_are_complete_and_honest():
-    ids = []
+def test_notes_carry_no_tracker_content():
+    """Status and criteria live in the workbook only."""
     for lab in LAB_IDS:
-        notes = ROOT / "labs" / f"lab{lab}" / "notes.md"
-        for row in criteria_rows(notes):
-            assert len(row) == 5, row
-            cid, _desc, _check, status, evidence = row
-            ids.append(cid)
-            assert status in STATUSES, f"{cid}: bad status {status!r}"
-            if status == "DONE":
-                assert evidence not in ("", "-"), f"{cid} is DONE without an evidence link"
-        for target in re.findall(r"\]\((evidence/[^)\s]+)\)", notes.read_text(encoding="utf-8")):
-            assert (notes.parent / target).exists(), f"{notes}: missing evidence file {target}"
-    assert len(ids) == len(set(ids)) == 155  # 20+28+32+27+22+26 criteria IDs in the course criteria PDFs
+        text = (ROOT / "labs" / f"lab{lab}" / "notes.md").read_text(encoding="utf-8")
+        assert "## Criteria" not in text and "Before marking this lab complete" not in text
+        assert not re.search(r"^\| (TP0\d-K\d+|[NMPS]0\d-\d+A?) \|", text, flags=re.M), "criteria rows belong in the workbook"
+        for target in re.findall(r"\]\((evidence/[^)\s]+)\)", text):
+            assert (ROOT / "labs" / f"lab{lab}" / target).exists(), f"lab{lab}: missing evidence file {target}"
 
 
 # --- final document assembly ---------------------------------------------------------------
@@ -204,6 +191,6 @@ def test_build_report_orders_sections_strips_working_parts_and_rewrites_links(tm
     heads = [out.index(h) for h in ("# Document details", "# Lab 1 –", "# Lab 2 –", "# Lab 3 –", "# Lab 4 –", "# Lab 5 –",
                                     "# Lab 6 –", "# Sources and AI use")]
     assert heads == sorted(heads)
-    assert "working:start" not in out and "Before marking this lab complete" not in out
+    assert "working:start" not in out and "tracker" not in out
     assert "](../labs/lab02/evidence/lab02-x.txt)" in out
     assert "NOT RUN" in r.stdout  # reminder counters are printed

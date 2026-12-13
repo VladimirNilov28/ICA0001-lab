@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/04/`): `oppijale.pdf`, `04-vork-tulemuur-ja-ssh.pdf` (slides, 47 pages),
 `oppematerjal.pdf`, `harjutusulesanded.pdf`, `kontrollkriteeriumid.pdf` (N04-01..16 script, M04-01..11 manual),
 `kordamiskusimused.pdf`, `ssh-joonis.jpg` (SSH figure), `04-vork-tulemüür-ja-ssh.sh` (course self-check, now `scripts/checks/04-network-ssh/network-firewall-ssh-check.sh`).
-Notes: [notes.md](notes.md).
+Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#18 Lab 04 Network SSH`.
 
 ## What this lab is for
 

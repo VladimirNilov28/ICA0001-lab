@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/01/`): `oppijale.pdf` (short learner guide, read first),
 `01-labor-ja-paigaldamine.pdf` (slides), `oppematerjal.pdf` (study text), `harjutusulesanded.pdf` (20 exercises),
 `kontrollkriteeriumid.pdf` (criteria TP01-K01..K20), `kordamiskusimused.pdf` (review questions),
-`01-labor-paigaldus-ja-algseis.sh` (course self-check, now `scripts/checks/01-baseline/system-baseline-check.sh`). Notes: [notes.md](notes.md).
+`01-labor-paigaldus-ja-algseis.sh` (course self-check, now `scripts/checks/01-baseline/system-baseline-check.sh`). Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#4 Lab 01 Baseline`.
 
 ## What this lab is for
 

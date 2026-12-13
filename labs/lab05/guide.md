@@ -2,7 +2,7 @@
 
 Course files (local only, `docs/Lab_ICA0001/05/`): `oppijale.pdf`, `05-protsessid-teenused-ja-logid.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf`, `kontrollkriteeriumid.pdf` (P05-01..14 script, M05-01..08 manual),
-`kordamiskusimused.pdf`, `05-protsessid-teenused-ja-logid.sh` (course self-check, now `scripts/checks/05-services-logs/processes-services-logs-check.sh`). Notes: [notes.md](notes.md).
+`kordamiskusimused.pdf`, `05-protsessid-teenused-ja-logid.sh` (course self-check, now `scripts/checks/05-services-logs/processes-services-logs-check.sh`). Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#23 Lab 05 Services Logs`.
 
 ## What this lab is for
 

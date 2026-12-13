@@ -2,7 +2,7 @@
 
 Course files (local only, `docs/Lab_ICA0001/02/`): `oppijale.pdf`, `02-kasurida-ja-failisusteemid.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf` (CH01–CH20), `kontrollkriteeriumid.pdf` (TP02-K01..K28),
-`kordamiskusimused.pdf`, `02-kasurida-failid-ja-abi.sh` (course self-check, now `scripts/checks/02-cli-files/cli-workspace-check.sh`). Notes: [notes.md](notes.md).
+`kordamiskusimused.pdf`, `02-kasurida-failid-ja-abi.sh` (course self-check, now `scripts/checks/02-cli-files/cli-workspace-check.sh`). Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#8 Lab 02 CLI Files`.
 
 ## What this lab is for
 

@@ -51,6 +51,8 @@ Per-lab "covers / does not cover" lists are in each `labs/labNN/guide.md`.
 
 ## Discrepancies and decisions
 
+These are findings and their handling. Open actions that follow from them (deadline, language, sudo, instructor questions) are tracked as rows in `ICA0001-tracker.xlsx`, sheet `General`.
+
 | # | Finding | Handling |
 |---|---|---|
 | D-01 | Criteria PDFs label many items "script" that the shipped scripts do not test (e.g. N04-04/09/10/13/14, P05-04/06/07/11/12/13, S06-01/04..10/12/14/16/17). The lab 4 criteria call the script a formative aid that does not replace your explanation or the instructor's decision. | A passing script run is never recorded as proof of those IDs; collect your own evidence. Listed in each guide. |
@@ -59,7 +61,7 @@ Per-lab "covers / does not cover" lists are in each `labs/labNN/guide.md`.
 | D-04 | Lab 6 "script" criteria S06-xx are about **your own** script, which the shipped script never executes. | Test your script and keep that output as evidence. |
 | D-05 | Lab 1 criteria describe a persistence comparison with an earlier run; the library only prints boot id and uptime. | Compare outputs before/after the restart yourself (lab 1 `collect-baseline.sh` helps). |
 | D-06 | The course's example topology (workstation + server, NAT + internal network, VirtualBox) differs from the actual one (VyOS + Linux Server + Linux Client on Proxmox, reached over SSH). | Neither is forced onto the other; see [infrastructure.md](infrastructure.md). |
-| D-07 | The repository's earlier plan (35 issues, "TP00" host preparation, Proxmox ADR) assumed provisioning two Ubuntu VMs from an ISO and treated hypervisor modification as a task. The environment already exists and the host must not be changed without authorization. | Old plan retired; see [roadmap.md](roadmap.md). |
+| D-07 | The repository's earlier plan (35 issues, "TP00" host preparation, Proxmox ADR) assumed provisioning two Ubuntu VMs from an ISO and treated hypervisor modification as a task. The environment already exists and the host must not be changed without authorization. | Old plan retired and removed from the repository. |
 | D-08 | The earlier README quoted assessment points (20/40/40, thresholds) from "lecture slides" that are not in `docs/Lab_ICA0001/`. | Not carried over. TODO: verify from the original source. |
 | D-09 | The earlier docs gave the deadline as 11 December 2026. | Not repeated. TODO: verify the current deadline. |
 | D-10 | The course sample document is Estonian; the documentation rules do not name a language. | TODO: confirm the language with the instructor. |

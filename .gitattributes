@@ -19,3 +19,6 @@ Makefile text eol=lf
 *.jpg binary
 *.jpeg binary
 *.gif binary
+
+# The tracker workbook.
+*.xlsx binary

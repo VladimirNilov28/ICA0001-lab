@@ -2,16 +2,20 @@
 
 ## The loop for one lab
 
+0. Open the lab's sheet in the tracker and pick the first open row (the `Next` line).
 1. Open `labs/labNN/guide.md`: goal, required outcome, the steps in order with the purpose of each, what the checks do and do not cover.
 2. Follow the steps in order on the right VM(s). Keep `labs/labNN/notes.md` open and write as you go (actions, commands, actual results, problems).
 3. Run checks **from the MacBook** (see README, "Running checks"): the lab's scripts (`pytest remote --target VM --lab N`) and `--lab common` to confirm which machine answered.
 4. Read the printed output and the exit status. `PASS` only means exit status 0; the course scripts also print WARN lines that you must read. `FAIL` = the script ran and found a problem; `BLOCKED` = no verdict (ssh failure, timeout, set-up error, missing dependency file).
 5. Save sanitized evidence (below) and write one short interpretation per piece.
-6. Update the notes: check-output table, evidence table, criteria rows (status + evidence link).
-7. Work through "Before marking this lab complete" at the bottom of the notes. A lab is complete only when its result survived a full shutdown and restart and the checks were repeated (course rule).
+6. Update the notes: checks-and-results table and evidence table (what each file proves and does not prove).
+7. Update the tracker ([../ICA0001-tracker.xlsx](../ICA0001-tracker.xlsx), the lab's sheet): set the row status and put the evidence path in the row. The sheet's `Gate` rows are the completion list; a lab is complete only when its result survived a full shutdown and restart and the checks were repeated (course rule).
 
-Statuses (criteria and check output): `NOT RUN` · `IN PROGRESS` · `DONE` · `FAIL` · `BLOCKED` (with the reason).
-`DONE` needs an evidence link; a check you have not run is `NOT RUN`, never "OK".
+The tracker is the only place for status. Its `Overview` sheet explains the status values:
+`NOT STARTED` · `IN PROGRESS` · `DONE` · `BLOCKED` · `FAIL` · `N/A`. `DONE` needs an evidence path; a check you have
+not run is `NOT STARTED`, never "OK". Notes hold the written documentation only; do not copy statuses into them.
+Editing the workbook: change cells in Excel (or a compatible editor); add a row by copying an existing one in the same
+sheet and giving it a unique `Ref`. `pytest` checks the workbook's structure and evidence paths.
 
 ## Raw results vs evidence
 
@@ -27,10 +31,11 @@ Statuses (criteria and check output): `NOT RUN` · `IN PROGRESS` · `DONE` · `F
 ```text
 labNN-<vm>-<topic>-<YYYYMMDD>.txt        lab04-server-ufw-status-20261210.txt
 labNN-<topic>.png                        lab01-vm-settings.png      (sanitized screenshot)
+common-<vm>-<topic>-<YYYYMMDD>.txt       in labs/common/evidence/ (VM identification, not tied to one lab)
 ```
 
 Lower case, hyphens, one topic per file. Start each text file with: VM, date/time, the question being answered, the exact command.
-Link every file from the notes (evidence table) and from the criteria row it supports.
+Link every file from the notes (evidence table) and write its path in the evidence column of the tracker row it supports.
 
 ## What each piece of evidence proves
 
@@ -66,7 +71,7 @@ labs/99-sources-and-ai.md   sources and AI use
 
 `scripts/build-report.sh` concatenates them in that order into `build/report.md` (ignored by Git), drops the parts
 marked `<!-- working:start -->` … `<!-- working:end -->` and rewrites evidence links. Never edit `build/report.md`.
-It also prints how many `NOT RUN`, `BLOCKED`, `TODO`, `TBD` remain: the document is not ready while they do.
+It also prints how many `NOT RUN`, `BLOCKED`, `TODO`, `TBD` remain in the text: the document is not ready while they do.
 
 Make the PDF (this last step is not tested in this repository; pandoc was not available when it was written):
 

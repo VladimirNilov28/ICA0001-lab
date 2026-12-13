@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/03/`): `oppijale.pdf`, `03-tarkvara-kasutajad-ja-oigused.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf` (24 exercises), `kontrollkriteeriumid.pdf` (TP03-K01..K32),
 `kordamiskusimused.pdf`, `03-tarkvara-kasutajad-ja-oigused(1).sh` (course self-check, now `scripts/checks/03-users-permissions/software-users-permissions-check.sh`; the `(1)` is a duplicate-download
-suffix in the provided file name, left unchanged). Notes: [notes.md](notes.md).
+suffix in the provided file name, left unchanged). Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#13 Lab 03 Users Perms`.
 
 ## What this lab is for
 

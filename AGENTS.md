@@ -14,8 +14,9 @@ Humans should read it too. Start with `README.md` (workflow and commands).
   record the discrepancy in `docs/course-notes.md`.
 - The shell checks (including the course-provided self-checks and their library) are ordinary project code, tracked in
   Git under `scripts/`. Course PDFs and other reference material stay local-only; do not copy them into the repository.
-- `docs/roadmap.md` holds status and the (outdated) mapping to the old GitHub Issues. Do not create, edit, close or
-  comment on GitHub Issues, Projects or milestones unless the owner asks.
+- `ICA0001-tracker.xlsx` is the only place for task/lab status (one sheet per Issue plus `General`); Markdown carries no
+  status tables. Do not create, edit, close or comment on GitHub Issues, Projects or milestones
+  unless the owner asks.
 
 ## Engineering principles
 
@@ -24,7 +25,7 @@ Humans should read it too. Start with `README.md` (workflow and commands).
   Do not rewrite shell checks in Python. Keep the course scripts' behaviour intact; change one only when the runner
   requires it and record why in `scripts/checks/README.md`.
 - Never fabricate execution results, output, measurements, peer reviews or assessment outcomes.
-  Not run = `NOT RUN`; could not run = `BLOCKED` plus the reason; ran and failed = `FAIL`. Unknown value = `TODO: verify`.
+  Not run = `NOT STARTED` in the tracker (`NOT RUN` in prose); could not run = `BLOCKED` plus the reason; ran and failed = `FAIL`. Unknown value = `TODO: verify`.
 - A check proves only what it tests. State what a piece of evidence proves and what it does not.
 - Least privilege: ordinary user; `sudo` only for the specific command that needs it. The runner never uses `sudo`.
 - Out of scope until after the course: Terraform, OpenTofu, Ansible, Kubernetes, Prometheus, Grafana, Packer.
@@ -34,7 +35,7 @@ Humans should read it too. Start with `README.md` (workflow and commands).
 1. Read `labs/labNN/guide.md` and the course files it names; inspect the real environment before assuming anything.
 2. For risky or irreversible steps, propose first and wait for confirmation.
 3. Implement in small steps; owner-run remote checks: `pytest remote --target NAME --lab N` (README, "Running checks").
-4. Capture sanitized evidence in `labs/labNN/evidence/` and update `labs/labNN/notes.md` (docs/workflow.md).
+4. Capture sanitized evidence in `labs/labNN/evidence/`, update `labs/labNN/notes.md` (written work) and the lab's tracker row (status + evidence path); see docs/workflow.md.
 5. Run `pytest` (local tests), review `git diff` (staged and unstaged), scan for secrets and personal data.
 
 Remote checks run only when the owner asks for them and names the target. Never connect to Proxmox, the VPN or a VM on

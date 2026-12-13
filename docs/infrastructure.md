@@ -41,15 +41,18 @@ adapter 2 an internal "lab" network. In the lab 4 example the server is `.10` an
 
 ## Differences and open questions
 
-| # | Question | Why it matters | Status |
+Status of each question is kept in the tracker ([../ICA0001-tracker.xlsx](../ICA0001-tracker.xlsx)), "Tracked in" below.
+Until a question is answered here with observed output, treat it as `TODO: verify`.
+
+| # | Question | Why it matters | Tracked in |
 |---|---|---|---|
-| I-01 | Which of your VMs plays the course's *workstation* and which the *server*? Likely Client and Server, not confirmed | The course scripts take `ROLE` (workstation/server); lab 1, 4, 6 criteria assume both | TODO: verify |
-| I-02 | What is VyOS's role relative to the course's NAT + lab network? | Labs 1 and 4 ask you to identify which interface is NAT and which is the lab network, by address and route | TODO: verify |
-| I-03 | Does the instructor accept Proxmox/KVM instead of the examples' VirtualBox, and what replaces OVA export/import for TP01-K17/K18 (backup archive and restore to a new VM ID?) | A checked deviation, not an approved one | TODO: ask the instructor |
-| I-04 | Is UEFI (OVMF) configured for the VMs (TP01-K05)? | Confirm in the VM config and with `/sys/firmware/efi` | TODO: verify |
-| I-05 | Can the course scripts run on VyOS (Debian based)? | The library only WARNs when the OS is not Ubuntu, but many checks assume Ubuntu tools (apt, ufw, netplan, systemd) | TODO: verify; may be N/A |
-| I-06 | Lab 4 asks you to restrict SSH to the lab network with UFW. Which network does your MacBook (Tailscale/SSH) arrive from? | A rule that excludes it cuts off your own management path | TODO: verify before enabling UFW; keep the Proxmox console path open |
-| I-07 | Does the lab 4 script's own SSH test in lab 4 (VM to server) work with your VM-to-VM paths? | It runs on the VM, not on the MacBook | TODO: verify |
+| I-01 | Which of your VMs plays the course's *workstation* and which the *server*? Likely Client and Server, not confirmed | The course scripts take `ROLE` (workstation/server); lab 1, 4, 6 criteria assume both | `#36 VM access path` |
+| I-02 | What is VyOS's role relative to the course's NAT + lab network? | Labs 1 and 4 ask you to identify which interface is NAT and which is the lab network, by address and route | `#36 VM access path` |
+| I-03 | Does the instructor accept Proxmox/KVM instead of the examples' VirtualBox, and what replaces OVA export/import for TP01-K17/K18 (backup archive and restore to a new VM ID?) | A checked deviation, not an approved one | `General` GEN-07 |
+| I-04 | Is UEFI (OVMF) configured for the VMs (TP01-K05)? | Confirm in the VM config and with `/sys/firmware/efi` | `#4 Lab 01 Baseline` TP01-K05 |
+| I-05 | Can the course scripts run on VyOS (Debian based)? | The library only WARNs when the OS is not Ubuntu, but many checks assume Ubuntu tools (apt, ufw, netplan, systemd) | `#36 VM access path` |
+| I-06 | Lab 4 asks you to restrict SSH to the lab network with UFW. Which network does your MacBook (Tailscale/SSH) arrive from? | A rule that excludes it cuts off your own management path | `#18 Lab 04 Network SSH` N04-11/12 |
+| I-07 | Does the lab 4 script's own SSH test in lab 4 (VM to server) work with your VM-to-VM paths? | It runs on the VM, not on the MacBook | `#18 Lab 04 Network SSH` (check row) |
 
 ## Safety rules for this environment
 
