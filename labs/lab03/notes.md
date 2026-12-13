@@ -26,11 +26,11 @@
 
 ## Check output
 
-| Date | VM | Script | Kind | Status | Interpretation | Result file / evidence |
-|---|---|---|---|---|---|---|
-| | | | teacher / project | NOT RUN | | |
+| Date | VM | Script | Status | Interpretation | Result file / evidence |
+|---|---|---|---|---|---|
+| | | | NOT RUN | | |
 
-*Kind = teacher script or project script. Status = PASS / FAIL / BLOCKED / NOT RUN. Interpretation = what the output shows and what the script does not check (see the guide).*
+*Script = path under `scripts/checks/`. Status = PASS / FAIL / BLOCKED / NOT RUN (PASS only means exit status 0). Interpretation = what the output shows and what the script does not check (see the guide).*
 
 ## Evidence
 
@@ -95,7 +95,7 @@ Source: `kontrollkriteeriumid.pdf` of this work package (IDs verbatim, descripti
 ## Before marking this lab complete
 
 - [ ] Every guide step done in order; the mandatory exercises are done.
-- [ ] Teacher script run on the right VM(s) *after the last change*; output saved and interpreted (or `BLOCKED` with the reason).
+- [ ] The lab's check scripts run on the right VM(s) *after the last change*; output saved and interpreted, including WARN lines and what the scripts do not cover (or `BLOCKED` with the reason).
 - [ ] Every manual criterion has a command/output or an explanation in these notes.
 - [ ] The result survived a full shutdown and restart, and the checks were repeated afterwards (course rule).
 - [ ] Evidence sanitized per [docs/workflow.md](../../docs/workflow.md) and linked above.

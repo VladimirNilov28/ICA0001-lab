@@ -7,21 +7,24 @@ Humans should read it too. Start with `README.md` (workflow and commands).
 
 - Course: ICA0001 - Operating Systems, TalTech. Deadline: TODO: verify.
 - Goal: complete the six assessed labs, understand the material, and document real results.
-- Work happens on a MacBook; lab VMs (VyOS, Linux Server, Linux Client on a home Proxmox host) are reached by SSH
-  over Tailscale. VM roles, addresses and topology are unverified: see `docs/infrastructure.md`.
-- Source of truth for requirements: the course materials in `docs/Lab_ICA0001/` (local only, never committed, never
-  edited; `docs/Lab_ICA0001.sha256` records their state). Do not invent academic requirements; if the course and the
-  repository disagree, keep the course requirement and record the discrepancy in `docs/course-notes.md`.
+- Work happens on a MacBook; lab VMs (VyOS, Linux Server, Linux Client on a home Proxmox host) are reached by SSH.
+  VM roles, addresses and topology are unverified: see `docs/infrastructure.md`.
+- Source of truth for requirements: the course PDFs and text in `docs/Lab_ICA0001/` (local only, never committed, never
+  edited). Do not invent academic requirements; if the course and the repository disagree, keep the course requirement and
+  record the discrepancy in `docs/course-notes.md`.
+- The shell checks (including the course-provided self-checks and their library) are ordinary project code, tracked in
+  Git under `scripts/`. Course PDFs and other reference material stay local-only; do not copy them into the repository.
 - `docs/roadmap.md` holds status and the (outdated) mapping to the old GitHub Issues. Do not create, edit, close or
-  comment on GitHub Issues unless the owner asks.
+  comment on GitHub Issues, Projects or milestones unless the owner asks.
 
 ## Engineering principles
 
 - Smallest structure that works; no new layers, frameworks or dependencies unless they clearly simplify the workflow.
-- Python is used only for the local runner and tests (`labcheck/`, `checks/test_remote.py`, `tests/`). Checks and lab
-  work are Bash. Never rewrite a teacher script in Python and never edit anything in `docs/Lab_ICA0001/`.
+- Checks are Bash (`scripts/checks/`). Python is only the local runner and tests (`labcheck/`, `remote/`, `tests/`).
+  Do not rewrite shell checks in Python. Keep the course scripts' behaviour intact; change one only when the runner
+  requires it and record why in `scripts/checks/README.md`.
 - Never fabricate execution results, output, measurements, peer reviews or assessment outcomes.
-  Not run = `NOT RUN`; could not run = `BLOCKED` plus the reason. Unknown value = `TODO: verify`.
+  Not run = `NOT RUN`; could not run = `BLOCKED` plus the reason; ran and failed = `FAIL`. Unknown value = `TODO: verify`.
 - A check proves only what it tests. State what a piece of evidence proves and what it does not.
 - Least privilege: ordinary user; `sudo` only for the specific command that needs it. The runner never uses `sudo`.
 - Out of scope until after the course: Terraform, OpenTofu, Ansible, Kubernetes, Prometheus, Grafana, Packer.
@@ -30,11 +33,11 @@ Humans should read it too. Start with `README.md` (workflow and commands).
 
 1. Read `labs/labNN/guide.md` and the course files it names; inspect the real environment before assuming anything.
 2. For risky or irreversible steps, propose first and wait for confirmation.
-3. Implement in small steps; run checks with `pytest checks --target NAME --lab N` (README, "Running checks").
+3. Implement in small steps; owner-run remote checks: `pytest remote --target NAME --lab N` (README, "Running checks").
 4. Capture sanitized evidence in `labs/labNN/evidence/` and update `labs/labNN/notes.md` (docs/workflow.md).
-5. Run `pytest` (local tests), review `git diff`, scan for secrets and personal data, then commit.
+5. Run `pytest` (local tests), review `git diff` (staged and unstaged), scan for secrets and personal data.
 
-Remote checks run only when the owner asks for them and names the target. Never connect to Proxmox, Tailscale or a VM on
+Remote checks run only when the owner asks for them and names the target. Never connect to Proxmox, the VPN or a VM on
 your own initiative; never run remote checks from CI.
 
 ## Infrastructure safety
@@ -54,12 +57,12 @@ your own initiative; never run remote checks from CI.
 
 ## Security
 
-Never commit: passwords, tokens, API keys, Tailscale auth keys; SSH private keys (public fingerprints are fine);
-password hashes; management addresses, tailnet names, host keys, serial numbers, license data; VM images, backups, ISOs;
+Never commit: passwords, tokens, API keys, VPN auth keys; SSH private keys (public fingerprints are fine); password
+hashes; management addresses, tailnet names, host keys, serial numbers, license data; VM images, backups, ISOs;
 unredacted auth logs or full journal dumps; personal data (names, student IDs, e-mail, other people's user names);
-the original course materials (cite by file name). SSH details live in `~/.ssh/config` and the ignored `targets.toml`.
-Sanitize evidence first and mark truncation with `[...]`. `pytest` scans for common secret patterns; review the diff
-by eye anyway. The repository is public.
+course PDFs. SSH details live in `~/.ssh/config`; personal runner settings live in the ignored `config/targets.toml` and
+`config/*.conf`. Sanitize evidence first and mark truncation with `[...]`. `pytest` scans for common secret patterns;
+review the diff by eye anyway. The repository is public.
 
 ## Documentation
 
@@ -78,9 +81,9 @@ change to repository visibility or licence without the owner's decision. Do not 
 ## Verification
 
 ```bash
-pytest          # local tests: runner (fake ssh), repo hygiene, project scripts; never touches a VM
-make lint       # ShellCheck on project scripts, if installed
+pytest          # local tests: runner (fake ssh), repo hygiene, shell scripts; never touches a VM
+make lint       # ShellCheck on scripts/, if installed
 make report     # assemble build/report.md
 ```
 
-`pytest` verifies repository files only. Verification of the lab VMs is manual plus `pytest checks ...` run by the owner.
+`pytest` verifies repository files only. Verification of the lab VMs is manual plus `pytest remote ...` run by the owner.

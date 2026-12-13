@@ -2,7 +2,7 @@
 
 Course files (local only, `docs/Lab_ICA0001/06/`): `oppijale.pdf`, `06-skript-varundus-ja-taastamine.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf` (12 mandatory + 3 optional), `kontrollkriteeriumid.pdf` (S06-01..17 and S06-04A
-script, M06-01..08 manual), `kordamiskusimused.pdf`, `06-skript-varundus-ja-tervikdiagnostika.sh` (teacher self-check).
+script, M06-01..08 manual), `kordamiskusimused.pdf`, `06-skript-varundus-ja-tervikdiagnostika.sh` (course self-check, now `scripts/checks/06-backup-diagnostics/backup-restore-diagnostics-check.sh`).
 Notes: [notes.md](notes.md).
 
 ## What this lab is for
@@ -43,15 +43,15 @@ availability, RAID and LVM.
 
 ## Checks
 
-| Kind | What | Command |
+| Script (`scripts/checks/…`) | What | Command |
 |---|---|---|
-| Teacher script | `06-skript-varundus-ja-tervikdiagnostika.sh` (takes an optional backup/restore path as its first argument) | `pytest checks --target VM --lab 6 --kind teacher --script-args "/path/on/the/vm"` |
-| Project scripts | none yet; your own backup script is a deliverable, not a check | – |
+| `06-backup-diagnostics/backup-restore-diagnostics-check.sh` | Course self-check, see below; takes an optional backup/restore path as its first argument | `pytest remote --target VM --lab 6` (add `--script-args "/path/on/the/vm"` for lab 6) |
 
-**Teacher script, by reading its source** (helper library missing; see [docs/course-notes.md](../../docs/course-notes.md)):
-failed units and boot persistence (inside the library); tools `bash sha256sum tar rsync stat findmnt`; the given
-backup/restore object exists (SHA-256 of a file, file count of a directory); its report lives under your XDG state
-directory; with `STUDENT_SCRIPT`: `bash -n` and `shellcheck` (WARN if shellcheck is missing); with `BACKUP_TARGET`: exists,
+Other scripts for this lab: no further scripts yet; your own backup script is a deliverable, not a check. `-k backup-restore` selects just this script.
+
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)):
+failed units and the boot id/uptime (library; no comparison with earlier runs); tools `bash sha256sum tar rsync stat findmnt`; the given
+backup/restore object exists (SHA-256 of a file, file count of a directory); its report lies under `XDG_STATE_HOME` (the runner points that at its temporary directory, so the check still passes and nothing stays behind); with `STUDENT_SCRIPT`: `bash -n` and `shellcheck` (WARN if shellcheck is missing); with `BACKUP_TARGET`: exists,
 readable tar archive or `SHA256SUMS` verifies; with `BACKUP_SOURCE`: source and target are on different devices
 (`findmnt`); source vs `RESTORE_TARGET` compared with `diff -qr`.
 

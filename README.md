@@ -1,24 +1,22 @@
 # ICA0001 lab workbench
 
-Do the six ICA0001 labs, run the course checks from your MacBook over SSH, and keep honest notes that
-become one final document. Course materials live in `docs/Lab_ICA0001/` (local only, not in Git).
+Do the six ICA0001 labs, run the lab checks from your MacBook over SSH, and keep honest notes that become one final
+document. Course PDFs stay in `docs/Lab_ICA0001/` (local only, not in Git).
 Repository: <https://github.com/VladimirNilov28/ICA0001-lab>
 
 ```text
-MacBook: repo + pytest + ssh ──(Tailscale/SSH)──> lab VMs (VyOS, Linux Server, Linux Client on Proxmox)
-   │ sends a .sh script on the SSH connection, gets output + exit status back
+MacBook: repo + pytest + ssh ──(your SSH setup)──> lab VMs (VyOS, Linux Server, Linux Client on Proxmox)
+   │ sends a .sh check over the SSH connection, gets output + exit status back
    └ keeps the result in results/ (ignored); you copy sanitized parts into labs/labNN/evidence/
 ```
 
-No check script is installed on a VM. Self-contained scripts go through `bash -s` (nothing written); scripts that
-need sibling files (the teacher scripts) are streamed into a `mktemp -d` directory that a trap removes on exit.
+No check is installed on a VM. Self-contained scripts go through `bash -s` (nothing written). Scripts that source a
+library or read a settings file (the course checks) are streamed into a `mktemp -d` directory that a trap removes on exit.
 
 ## Status
 
-Everything is `NOT STARTED` / `NOT RUN`. **Blocker:** the six teacher scripts source
-`lib/ica0001-check-lib.sh`, which is not in the provided materials, so they are reported `BLOCKED` until you get it from
-the instructor ([docs/course-notes.md](docs/course-notes.md)). VM roles and topology are `TODO: verify`
-([docs/infrastructure.md](docs/infrastructure.md)). Per-lab status and the old GitHub plan:
+Everything is `NOT STARTED` / `NOT RUN`; no check has been run against a VM from this repository. VM roles and topology
+are `TODO: verify` ([docs/infrastructure.md](docs/infrastructure.md)). Per-lab status and the old GitHub plan:
 [docs/roadmap.md](docs/roadmap.md).
 
 ## Set up once (on the MacBook)
@@ -27,35 +25,39 @@ the instructor ([docs/course-notes.md](docs/course-notes.md)). VM roles and topo
 python3 --version                      # needs 3.11 or newer
 python3 -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt        # just pytest
-cp targets.example.toml targets.toml   # optional; edit names (ignored by Git)
+cp config/targets.example.toml config/targets.toml   # optional; ignored by Git
+cp config/kontrollsatted.example.conf config/server.conf   # optional course-check settings; ignored by Git
 ssh ica-server true                    # once per VM: accept the host key yourself
 ```
 
 Host names, users, keys and addresses go in `~/.ssh/config` (use the agent), never in the repository.
-`--target NAME` is a key in `targets.toml` or directly an ssh alias. Runs use `BatchMode=yes` (no password prompts) and the
-normal host-key checking; they never use `sudo`, `sshpass` or agent forwarding.
+`--target NAME` is a key in `config/targets.toml` or directly an ssh alias. Runs use `BatchMode=yes` (no password prompts)
+and the normal host-key checking; they never use `sudo`, `sshpass` or agent forwarding.
 
 ## Running checks
 
 ```bash
-pytest                                              # local unit/repo tests only; never touches a VM
-pytest checks --target server --collect-only -q     # list what WOULD run (no connection)
-pytest checks --target server --lab common          # which machine answered? (read-only)
-pytest checks --target server --lab 1               # everything for lab 1 (teacher + project scripts)
-pytest checks --target server --lab 4 --kind teacher
-pytest checks --target server --lab 1 --lab 2       # several labs
-pytest checks --target server --lab 6 --kind teacher --script-args "/path/on/the/vm"
+pytest                                              # local tests only; never touches a VM
+pytest remote --target server --collect-only -q     # list what WOULD run (no connection)
+pytest remote --target server --lab common          # which machine answered? (read-only)
+pytest remote --target server --lab 1               # all checks for lab 1
+pytest remote --target server --lab 4 -k network-firewall    # one script
+pytest remote --target server --lab 1 --lab 2       # several labs
+pytest remote --target server --lab 6 --script-args "/path/on/the/vm"
 ```
 
-Each run prints the script's output and the exit status, and saves `results/<lab>/<UTC time>_<target>_<script>.txt`
-(target name, script, kind, mode, timestamp, duration, exit status, stdout, stderr).
-`PASS` = remote exit status 0, `FAIL` = non-zero (the remote status is preserved and shown), `BLOCKED`/skipped = no verdict
-(missing library, ssh error 255, timeout). Exit 0 is **not** "everything is fine": read the WARN lines, and see what the
-script does not cover in the lab's guide.
+Each run prints the script's output and saves `results/<lab>/<UTC time>_<target>_<script>.txt` (target name, script,
+mode, timestamp, duration, exit status, stdout, stderr).
+
+- `PASS` = the script ran and exited 0. `FAIL` = it ran and exited non-zero (the remote status is preserved and shown).
+- `BLOCKED` (shown as a skip or a failure with the reason) = **no verdict**: ssh error 255, timeout, temp-directory/tar
+  setup error, the course library unable to write its report, or a missing dependency file.
+- **A pass does not prove criteria the script does not test.** The course library also prints `WARN` lines without
+  changing the exit status. Each lab guide lists what its scripts cover and what they do not.
 
 ## Working on a lab
 
-1. Read `labs/labNN/guide.md` (steps in order, why each step, what the checks cover).
+1. Read `labs/labNN/guide.md` (steps in order, why each step, which VMs, how to check, evidence to keep).
 2. Do the steps on the right VM(s); write in `labs/labNN/notes.md` as you go.
 3. Run the checks (above), read the output.
 4. Save sanitized evidence in `labs/labNN/evidence/`; say what it proves and does not prove.
@@ -72,32 +74,33 @@ New notes start from [labs/TEMPLATE.md](labs/TEMPLATE.md) (the six lab files alr
 ## Layout
 
 ```text
-README.md  AGENTS.md  Makefile  pyproject.toml  requirements.txt  targets.example.toml
+README.md  AGENTS.md  Makefile  pyproject.toml  requirements.txt
+scripts/
+  checks/<NN-topic|common>/*.sh   the shell checks, tracked project code (see scripts/checks/README.md)
+  lib/                            shared shell library used by the course checks
+  build-report.sh                 notes -> build/report.md
+labcheck/runner.py                the SSH runner (bundle/stdin, results)
+remote/                           pytest entry for remote checks (never collected by plain `pytest`)
+tests/                            local tests: runner with a fake ssh, repo hygiene, shell scripts
 labs/
-  TEMPLATE.md              note template
-  00-front.md  99-sources-and-ai.md    document front matter, sources and AI use
-  lab01 … lab06/           guide.md (course guide) · notes.md (YOUR section) · evidence/
-checks/                    project .sh checks: checks/<lab or common>/*.sh, plus the pytest entry (test_remote.py)
-labcheck/runner.py         the SSH runner
-tests/                     local tests: runner (fake ssh), repo hygiene, project scripts
-scripts/build-report.sh    notes -> build/report.md
-docs/
-  Lab_ICA0001/             course materials, teacher scripts (local only, ignored; checksums in Lab_ICA0001.sha256)
-  course-notes.md          what the scripts do, discrepancies, open decisions
-  infrastructure.md        your VMs and topology (TODO: verify)
-  workflow.md              lab loop, evidence rules, final document
-  roadmap.md               lab order, status, old GitHub plan mapping (needs revision)
-results/  build/  targets.toml    generated or personal; ignored by Git
+  TEMPLATE.md  00-front.md  99-sources-and-ai.md
+  lab01 … lab06/                  guide.md · notes.md (YOUR section) · evidence/
+config/                           *.example files tracked; your targets.toml / settings stay local
+docs/                             workflow.md · infrastructure.md · course-notes.md · roadmap.md
+  Lab_ICA0001/                    course PDFs and reference text (local only, ignored)
+results/  build/                  generated; ignored
 ```
 
-## Adding a project check
+## Adding a check
 
-Put a read-only `.sh` in `checks/<lab>/` (`01`..`06` or `common`). Keep it self-contained (no `$0`, no sourcing, no
-reading stdin) so it runs through `bash -s` and leaves nothing behind. `pytest` runs `bash -n` and ShellCheck (if installed) on it.
+Put a read-only `.sh` in `scripts/checks/<NN-topic>/` (`NN` = lab number) or `common/`, named for what it checks. A
+script with no `$0`/sourcing runs through `bash -s` and leaves nothing behind; one that sources adjacent files (`$SCRIPT_DIR/lib/…`) is
+bundled automatically (shared files go in `scripts/lib/`). `pytest` runs `bash -n` and, if installed, ShellCheck.
 
 ## Safety
 
-- Never commit secrets, keys, tokens, hashes, unredacted logs, VM images or the course PDFs/scripts.
+- Never commit secrets, keys, tokens, hashes, unredacted logs, VM images or the course PDFs. Local settings
+  (`config/targets.toml`, `config/*.conf`), `results/` and `build/` are ignored.
 - The repository is **public**: publishing lab solutions may conflict with academic-integrity rules; confirm with the
   instructor before committing real lab work. Visibility is unchanged; no licence has been added.
 - Do not change the Proxmox host without explicit authorization; keep a console path while changing SSH, Netplan or

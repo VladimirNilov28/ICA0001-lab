@@ -28,9 +28,9 @@ Home Proxmox host  ->  VyOS VM, Linux Server VM, Linux Client VM
 | Linux Server | TODO: verify | TODO: verify | TODO: verify | TODO: verify | |
 | Linux Client | TODO: verify | TODO: verify | TODO: verify | TODO: verify | |
 
-SSH alias per VM is configured locally in `targets.toml` (copy of [../targets.example.toml](../targets.example.toml)) and
+SSH alias per VM is configured locally in `config/targets.toml` (copy of [../config/targets.example.toml](../config/targets.example.toml)) and
 `~/.ssh/config`. Roles are not assumed: fill the table after inspecting each VM
-(`pytest checks --target NAME --lab common` shows what a machine calls itself).
+(`pytest remote --target NAME --lab common` shows what a machine calls itself).
 
 ## What the course describes (example topology, not a requirement for yours)
 
@@ -43,13 +43,13 @@ adapter 2 an internal "lab" network. In the lab 4 example the server is `.10` an
 
 | # | Question | Why it matters | Status |
 |---|---|---|---|
-| I-01 | Which of your VMs plays the course's *workstation* and which the *server*? Likely Client and Server, not confirmed | Teacher scripts take `ROLE` (workstation/server); lab 1, 4, 6 criteria assume both | TODO: verify |
+| I-01 | Which of your VMs plays the course's *workstation* and which the *server*? Likely Client and Server, not confirmed | The course scripts take `ROLE` (workstation/server); lab 1, 4, 6 criteria assume both | TODO: verify |
 | I-02 | What is VyOS's role relative to the course's NAT + lab network? | Labs 1 and 4 ask you to identify which interface is NAT and which is the lab network, by address and route | TODO: verify |
 | I-03 | Does the instructor accept Proxmox/KVM instead of the examples' VirtualBox, and what replaces OVA export/import for TP01-K17/K18 (backup archive and restore to a new VM ID?) | A checked deviation, not an approved one | TODO: ask the instructor |
 | I-04 | Is UEFI (OVMF) configured for the VMs (TP01-K05)? | Confirm in the VM config and with `/sys/firmware/efi` | TODO: verify |
-| I-05 | Can the teacher scripts (they test for Ubuntu) run on VyOS (Debian based)? | They probably report "not Ubuntu" there | TODO: verify; may be N/A |
+| I-05 | Can the course scripts run on VyOS (Debian based)? | The library only WARNs when the OS is not Ubuntu, but many checks assume Ubuntu tools (apt, ufw, netplan, systemd) | TODO: verify; may be N/A |
 | I-06 | Lab 4 asks you to restrict SSH to the lab network with UFW. Which network does your MacBook (Tailscale/SSH) arrive from? | A rule that excludes it cuts off your own management path | TODO: verify before enabling UFW; keep the Proxmox console path open |
-| I-07 | Does the teacher script's own SSH test in lab 4 (VM to server) work with your VM-to-VM paths? | It runs on the VM, not on the MacBook | TODO: verify |
+| I-07 | Does the lab 4 script's own SSH test in lab 4 (VM to server) work with your VM-to-VM paths? | It runs on the VM, not on the MacBook | TODO: verify |
 
 ## Safety rules for this environment
 

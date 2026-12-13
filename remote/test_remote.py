@@ -1,8 +1,9 @@
-"""One test per (script, target). Exit status 0 = PASS; anything else = FAIL.
+"""One test per (script, target). PASS = the script ran and exited 0; FAIL = it ran and
+exited non-zero; BLOCKED (skip or fail) = no verdict could be produced.
 
-An exit status of 0 only means the script finished without reporting a failure.
-Read the printed output: teacher scripts also print WARN lines, and a project
-script only proves what it prints. See docs/course-notes.md.
+Exit status 0 only means the script reported no failure. Read the printed output:
+the course scripts also print WARN lines, and a script proves only what it tests.
+See docs/workflow.md.
 """
 
 import shlex

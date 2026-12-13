@@ -1,11 +1,10 @@
-"""Repository hygiene and project-script tests. Local only; no network, no VM."""
+"""Repository hygiene and shell-check tests. Local only; no network, no VM."""
 
 import hashlib
 import os
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -29,32 +28,50 @@ def repo_files() -> list[Path]:
     return [ROOT / p for p in out.decode("utf-8").split("\0") if p and (ROOT / p).is_file()]
 
 
-# --- project scripts -----------------------------------------------------------------------
+# --- shell checks --------------------------------------------------------------------------
 
-PROJECT_SCRIPTS = sorted(runner.PROJECT_DIR.glob("*/*.sh")) + sorted((ROOT / "scripts").glob("*.sh"))
+SHELL_SCRIPTS = sorted((ROOT / "scripts").rglob("*.sh"))
+CHECKS = runner.discover()
+
+
+def rel(p: Path) -> str:
+    return str(p.relative_to(ROOT))
 
 
 @needs_bash
-@pytest.mark.parametrize("script", PROJECT_SCRIPTS, ids=lambda p: str(p.relative_to(ROOT)))
+@pytest.mark.parametrize("script", SHELL_SCRIPTS, ids=rel)
 def test_script_syntax(script):
     subprocess.run([BASH, "-n", str(script)], check=True)
 
 
 @pytest.mark.skipif(shutil.which("shellcheck") is None, reason="shellcheck not installed")
-def test_shellcheck_clean():
-    subprocess.run(["shellcheck", *map(str, PROJECT_SCRIPTS)], check=True)
+def test_shellcheck_has_no_errors():
+    # -S error: the course scripts are kept as provided; only real errors fail the build.
+    subprocess.run(["shellcheck", "-S", "error", *map(str, SHELL_SCRIPTS)], check=True)
 
 
-@pytest.mark.parametrize("script", sorted(runner.PROJECT_DIR.glob("*/*.sh")), ids=lambda p: str(p.relative_to(ROOT)))
-def test_project_checks_are_self_contained(script):
-    """They run through `bash -s`: no $0, no sourcing of neighbours, nothing left on the VM."""
-    check = runner.Check(script.parent.name, "project", script)
-    assert not check.needs_bundle, "project checks must be self-contained (see README: Adding a project check)"
-    assert "sudo" not in script.read_text(encoding="utf-8"), "project checks must not use sudo"
+@pytest.mark.parametrize("check", CHECKS, ids=lambda c: rel(c.path))
+def test_every_check_can_be_bundled(check):
+    """All files a check sources are present in the repository (no hidden local dependency)."""
+    if check.needs_bundle:
+        check.siblings()
+
+
+def test_no_duplicate_scripts():
+    digests = {}
+    for p in SHELL_SCRIPTS:
+        digests.setdefault(hashlib.sha256(p.read_bytes()).hexdigest(), []).append(rel(p))
+    assert not [v for v in digests.values() if len(v) > 1]
+
+
+def test_shell_checks_are_tracked_course_materials_are_not():
+    committable = {rel(p) for p in repo_files()}
+    assert all(rel(p) in committable for p in SHELL_SCRIPTS), "a shell script is ignored by Git"
+    assert not [p for p in committable if p.startswith("docs/Lab_ICA0001/")]
 
 
 @needs_bash
-def test_baseline_with_stub_commands(tmp_path):
+def test_collect_baseline_with_stub_commands(tmp_path):
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     stub = '#!/bin/sh\necho "stub-$(basename "$0") $*"\n[ "${STUB_FAIL:-}" = "$(basename "$0")" ] && exit 1\nexit 0\n'
@@ -63,7 +80,7 @@ def test_baseline_with_stub_commands(tmp_path):
         (bin_dir / name).chmod(0o755)
     osr = tmp_path / "os-release"
     osr.write_text("PRETTY_NAME=test\n", encoding="utf-8")
-    script = runner.PROJECT_DIR / "01" / "baseline.sh"
+    script = runner.CHECKS_DIR / "01-baseline" / "collect-baseline.sh"
 
     def run(fail=""):
         env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "OS_RELEASE_FILE": str(osr), "STUB_FAIL": fail}
@@ -101,32 +118,22 @@ def test_no_secrets_in_committable_files():
         text = path.read_bytes().decode("utf-8", "ignore")
         for pattern in SECRET_PATTERNS:
             if re.search(pattern, text):
-                hits.append(f"{path.relative_to(ROOT)}: /{pattern}/")
+                hits.append(f"{rel(path)}: /{pattern}/")
     assert not hits, "possible secrets or Tailscale details: " + "; ".join(hits)
 
 
-def test_course_material_and_personal_files_are_ignored():
-    for rel in ("docs/Lab_ICA0001/01/x.sh", "docs/Lab_ICA0001/lib/ica0001-check-lib.sh", "results/01/r.txt", "targets.toml",
-                "docs/Lab_ICA0001/01/oppijale.pdf"):
-        r = subprocess.run(["git", "check-ignore", "-q", rel], cwd=ROOT)
-        assert r.returncode == 0, f"{rel} must be ignored by Git"
+def test_local_only_files_are_ignored():
+    for p in ("docs/Lab_ICA0001/01/oppijale.pdf", "docs/Lab_ICA0001/anything.txt", "results/01/r.txt", "build/report.md",
+              "config/targets.toml", "config/server.conf", "config/ssh_config", ".env", "id_ed25519"):
+        assert subprocess.run(["git", "check-ignore", "-q", p], cwd=ROOT).returncode == 0, f"{p} must be ignored by Git"
+    for p in ("config/targets.example.toml", "config/kontrollsatted.example.conf", "scripts/lib/ica0001-check-lib.sh"):
+        assert subprocess.run(["git", "check-ignore", "-q", p], cwd=ROOT).returncode != 0, f"{p} must not be ignored"
 
 
-def test_nothing_from_course_materials_is_committable():
-    assert not [p for p in repo_files() if "Lab_ICA0001" in p.relative_to(ROOT).parts[:2] and p.name != "Lab_ICA0001.sha256"]
-
-
-def test_teacher_materials_unmodified():
-    folder = ROOT / "docs" / "Lab_ICA0001"
-    if not folder.is_dir():
-        pytest.skip("course materials not present (local only)")
-    changed = []
-    for line in (ROOT / "docs" / "Lab_ICA0001.sha256").read_text(encoding="utf-8").splitlines():
-        digest, _, rel = line.partition("  ")
-        f = folder / rel
-        if not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != digest:
-            changed.append(rel)
-    assert not changed, f"course materials changed or missing since the checksum list was made: {changed}"
+def test_ci_never_runs_remote_checks():
+    wf = "\n".join(l for l in (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8").splitlines()
+                   if not l.lstrip().startswith("#"))
+    assert "pytest remote" not in wf and "--target" not in wf and "tailscale" not in wf.lower()
 
 
 # --- documentation structure ---------------------------------------------------------------
@@ -142,9 +149,9 @@ def test_markdown_links_resolve_and_avoid_ignored_course_files():
                 continue
             path = (md.parent / target.split("#")[0]).resolve()
             if "Lab_ICA0001" in path.parts[len(ROOT.parts):]:
-                problems.append(f"{md.relative_to(ROOT)}: links into ignored course folder: {target}")
+                problems.append(f"{rel(md)}: links into the ignored course folder: {target}")
             elif not path.exists():
-                problems.append(f"{md.relative_to(ROOT)}: broken link {target}")
+                problems.append(f"{rel(md)}: broken link {target}")
     assert not problems, "\n".join(problems)
 
 
@@ -157,6 +164,7 @@ def test_lab_has_guide_notes_and_template_sections(lab):
     d = ROOT / "labs" / f"lab{lab}"
     assert (d / "guide.md").is_file() and (d / "notes.md").is_file() and (d / "evidence").is_dir()
     assert h2(d / "notes.md") == h2(ROOT / "labs" / "TEMPLATE.md"), "notes.md drifted from labs/TEMPLATE.md headings"
+    assert any(c.lab == lab for c in CHECKS), f"no check script for lab {lab}"
 
 
 def criteria_rows(notes: Path):

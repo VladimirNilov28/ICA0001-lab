@@ -4,8 +4,8 @@
 
 1. Open `labs/labNN/guide.md`: goal, required outcome, the steps in order with the purpose of each, what the checks do and do not cover.
 2. Follow the steps in order on the right VM(s). Keep `labs/labNN/notes.md` open and write as you go (actions, commands, actual results, problems).
-3. Run checks **from the MacBook** (see README, "Running checks"): the teacher script, project scripts, and `--lab common` to confirm which machine answered.
-4. Read the printed output and the exit status. `PASS` only means exit status 0; teacher scripts also print WARN lines that you must read. `BLOCKED` means no verdict (missing library, ssh failure, timeout).
+3. Run checks **from the MacBook** (see README, "Running checks"): the lab's scripts (`pytest remote --target VM --lab N`) and `--lab common` to confirm which machine answered.
+4. Read the printed output and the exit status. `PASS` only means exit status 0; the course scripts also print WARN lines that you must read. `FAIL` = the script ran and found a problem; `BLOCKED` = no verdict (ssh failure, timeout, set-up error, missing dependency file).
 5. Save sanitized evidence (below) and write one short interpretation per piece.
 6. Update the notes: check-output table, evidence table, criteria rows (status + evidence link).
 7. Work through "Before marking this lab complete" at the bottom of the notes. A lab is complete only when its result survived a full shutdown and restart and the checks were repeated (course rule).
@@ -38,7 +38,7 @@ Every row of the evidence table states both columns. Typical examples:
 
 | Evidence | Proves | Does not prove |
 |---|---|---|
-| Teacher script output, exit 0 | The script's checks on that machine at that time reported no failure | Anything the script does not test (see the guide); WARN items; that the result survives a reboot |
+| Course self-check output, exit 0 | The script's checks on that machine at that time reported no failure | Anything the script does not test (see the guide); WARN items; that the result survives a reboot |
 | `ip -br address` + `ip route get` | Address on an interface, route chosen at that moment | That SSH authentication works, or that it persists after a reboot |
 | `sshd -T` excerpt | Effective server settings (needs root to produce) | That a real login behaves that way |
 | `sha256sum -c` OK | The copy matches the recorded hash | That the copy boots or restores |

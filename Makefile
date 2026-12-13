@@ -9,8 +9,8 @@ help: ## Show targets
 test: ## Local tests (never touches a VM). Remote checks: see README
 	python3 -m pytest
 
-lint: ## ShellCheck on project scripts (needs shellcheck installed)
-	shellcheck checks/*/*.sh scripts/*.sh
+lint: ## ShellCheck on scripts/ (needs shellcheck installed; course scripts are kept as provided)
+	shellcheck -S error $$(find scripts -name '*.sh')
 
 report: ## Assemble the lab notes into build/report.md
 	@bash scripts/build-report.sh

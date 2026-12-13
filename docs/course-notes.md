@@ -1,54 +1,53 @@
 # Course notes: what the materials say, what the scripts do, where they disagree
 
-Source of truth is `docs/Lab_ICA0001/` (local only; see "Course materials" below). Statements about the teacher
-scripts come from **reading their source**; no script has been run (see the missing library below). Descriptions of
+Source of truth is the course material in `docs/Lab_ICA0001/` (PDFs and text, local only, never committed). The shell
+checks that came with it now live in the project: [../scripts/checks/README.md](../scripts/checks/README.md). Statements
+about those scripts and the library come from **reading their source**; none has been run against a VM. Descriptions of
 criteria are paraphrases; read the original `kontrollkriteeriumid.pdf` when wording matters.
 
-## Course materials
+## Course materials (local only)
 
-`docs/Lab_ICA0001/` is ignored by Git (copyrighted course material in a public repository), so a fresh clone does not
-contain it. [Lab_ICA0001.sha256](Lab_ICA0001.sha256) lists SHA-256 sums of the files as they were when this repository
-was reorganised; `pytest` re-checks them when the folder exists, which shows the originals were not edited since then
-(it cannot show they match the instructor's originals). Adding new files (for example the missing library) is not flagged.
+`docs/Lab_ICA0001/` is ignored by Git, so a fresh clone does not contain it. Per lab folder `NN/`: `oppijale.pdf` short
+learner guide · `NN-*.pdf` lecture slides · `oppematerjal.pdf` study text · `harjutusulesanded.pdf` exercises ·
+`kontrollkriteeriumid.pdf` criteria and what the script can/cannot check · `kordamiskusimused.pdf` review questions ·
+`asukoht-suures-pildis.pdf` course map. Course level: `Juhised dokumentatsioni koostamiseks.txt` (documentation rules),
+`ICA0001-dokumentatsiooni-naidis.md/.pdf` (sample document, fictional values). Do not copy them into the project.
 
-Per lab folder `NN/`: `oppijale.pdf` short learner guide · `NN-*.pdf` lecture slides · `oppematerjal.pdf` study text ·
-`harjutusulesanded.pdf` exercises · `kontrollkriteeriumid.pdf` criteria and what the script can/cannot check ·
-`kordamiskusimused.pdf` review questions · `asukoht-suures-pildis.pdf` course map · `NN-*.sh` teacher self-check script.
-Course level: `Juhised dokumentatsioni koostamiseks.txt` (documentation rules), `ICA0001-dokumentatsiooni-naidis.md/.pdf`
-(sample document, fictional values).
+## The course scripts and their library
 
-## The teacher scripts
+| Lab | Script (`scripts/checks/`) | Settings it reads |
+|---|---|---|
+| 1 | `01-baseline/system-baseline-check.sh` | `ROLE`, `WORKSTATION_HOST`, `SERVER_HOST`, `SSH_PUBLIC_KEY`, `EVIDENCE_ROOT` |
+| 2 | `02-cli-files/cli-workspace-check.sh` | `M2_ROOT` |
+| 3 | `03-users-permissions/software-users-permissions-check.sh` | `PROJECT_GROUPS`, `PROJECT_USERS`, `PROJECT_ROOT`, `SUDOERS_FILE` |
+| 4 | `04-network-ssh/network-firewall-ssh-check.sh` | `ROLE`, `SERVER_LAB_IP`, `SSH_PORT`, `SSH_USER`, `SSH_PUBLIC_KEY`, `LAB_CIDR`; opens an outbound SSH connection from the VM it runs on |
+| 5 | `05-services-logs/processes-services-logs-check.sh` | `UNIT_NAME`, `TIMER_NAME`, `LOG_MARKER`; starts and kills its own `sleep 30` probe |
+| 6 | `06-backup-diagnostics/backup-restore-diagnostics-check.sh` | `RESTORE_TARGET`, `STUDENT_SCRIPT`, `BACKUP_TARGET`, `BACKUP_SOURCE`; first argument = path to check |
 
-| Lab | File | Reads settings | Notes |
-|---|---|---|---|
-| 1 | `01-labor-paigaldus-ja-algseis.sh` | `ROLE`, `WORKSTATION_HOST`, `SERVER_HOST`, `SSH_PUBLIC_KEY`, `EVIDENCE_ROOT` | boot-persistence comparison (in the library) |
-| 2 | `02-kasurida-failid-ja-abi.sh` | `M2_ROOT` | |
-| 3 | `03-tarkvara-kasutajad-ja-oigused(1).sh` | `PROJECT_GROUPS`, `PROJECT_USERS`, `PROJECT_ROOT`, `SUDOERS_FILE` | `(1)` is a duplicate-download suffix, file untouched |
-| 4 | `04-vork-tulemüür-ja-ssh.sh` | `ROLE`, `SERVER_LAB_IP`, `SSH_PORT`, `SSH_USER`, `SSH_PUBLIC_KEY`, `LAB_CIDR` | opens an outbound SSH connection from the VM it runs on |
-| 5 | `05-protsessid-teenused-ja-logid.sh` | `UNIT_NAME`, `TIMER_NAME`, `LOG_MARKER` | starts and kills its own `sleep 30` probe |
-| 6 | `06-skript-varundus-ja-tervikdiagnostika.sh` | `RESTORE_TARGET`, `STUDENT_SCRIPT`, `BACKUP_TARGET`, `BACKUP_SOURCE`; first argument = path to check | |
+What they have in common (verified by reading `scripts/lib/ica0001-check-lib.sh` and each script):
 
-Common to all six:
+1. **Path assumptions.** Every script computes `SCRIPT_DIR` from `$0` and sources `$SCRIPT_DIR/lib/ica0001-check-lib.sh`.
+   Piping one through `bash -s` therefore fails; the runner ships script + library as a tar bundle into a `mktemp -d`
+   directory, runs it from there and removes the directory. The library is looked up in `scripts/lib/`.
+2. **Settings come from a file, not the environment.** `load_config` reads `KEY=value` lines from `$ICA0001_CONFIG`
+   (default `~/.config/ica0001/kontrollsatted.conf`) and the library's defaults overwrite any environment variable of the
+   same name. Missing file = WARN and a general check only. The runner ships a per-target local file
+   (`config/targets.toml` `settings = ...`, template `config/kontrollsatted.example.conf`) for the run and deletes it.
+3. **Report file.** `start_report` writes `<part>-latest.txt` under `$ICA0001_REPORT_DIR` or `$XDG_STATE_HOME/ica0001/reports`
+   (default `~/.local/state`). The library keeps no progress between runs, and the boot-persistence check only prints
+   the boot id and uptime. The runner sets `XDG_STATE_HOME` inside the temporary directory, so nothing stays on the VM and
+   the lab 6 check that the report lies under `XDG_STATE_HOME` still passes. The MacBook keeps the output.
+4. **Exit status.** `finish_report` returns 0 = no FAIL found, 1 = at least one FAIL, 2 = the report could not be
+   written/closed. **WARN does not change the status** and the library says so itself: a pass is not a grade and WARN items
+   need a justification. The runner maps 2 (for these scripts), 97/98 (bundle set-up) and ssh's 255 to `BLOCKED` (no
+   verdict), 1 to `FAIL`.
+5. **None call `sudo`.** `ufw status`, `sshd -t`, `sshd -T` and reading `/etc/sudoers` need root, so an ordinary-user run
+   prints WARN or skips them: *not verified*, not a pass. Running a whole script under `sudo` would change what other
+   checks see (UID, `$HOME`, and the library WARNs about root runs), so the runner does not. **Open decision:** run the
+   root-only commands yourself and keep their output as manual evidence.
+6. Non-Ubuntu systems get a WARN from `check_ubuntu`, not a FAIL.
 
-1. **They cannot run on their own.** Each one starts with `. "$SCRIPT_DIR/lib/ica0001-check-lib.sh"` and then calls
-   `start_report`, `load_config`, `check_ubuntu`, `ok`/`warn`/`fail`, `finish_report` (and `check_boot_persistence`,
-   `check_no_failed_units`). That library is **not** in `docs/Lab_ICA0001/` (no `lib/` folder, no mention in the PDFs).
-   Until you have it (**TODO: ask the instructor / look in Moodle**), the runner reports these checks as `BLOCKED` and
-   does not contact the VM. I did not write a substitute: it would be inventing the teacher's checks. When you place the
-   library at `docs/Lab_ICA0001/lib/ica0001-check-lib.sh`, the runner ships it with the script automatically.
-2. **How the settings reach the script is unknown** (environment, command-line options, a config file; the lab 4 criteria
-   only say "command-line options or a password-less configuration file"). `targets.toml` can export variables per
-   target as a placeholder; confirm against the library.
-3. **What the library leaves on the VM is unknown.** The criteria describe a report kept in the user's XDG state directory
-   and a boot-persistence comparison that must not live in a path lost at reboot. So a teacher-script run is expected to
-   leave state under `~/.local/state` on the VM. That is the teacher's design (and removing it would defeat the
-   persistence check); the runner removes only its own temporary directory. TODO: verify after obtaining the library.
-4. **None of them call `sudo`.** `ufw status`, `sshd -t`, `sshd -T` and reading `/etc/sudoers` need root, so run as an
-   ordinary user they print WARN or skip. That is a *not verified*, not a pass. Running the whole script under `sudo`
-   would change what other checks see (UID, `$HOME`) and is not demonstrably what the course intends, so the runner
-   does not do it. **Open decision:** for the root-only items, run the individual commands yourself and keep their output
-   as manual evidence (the script itself suggests showing checked output to the instructor).
-5. Per-lab "covers / does not cover" lists are in each `labs/labNN/guide.md`.
+Per-lab "covers / does not cover" lists are in each `labs/labNN/guide.md`.
 
 ## Discrepancies and decisions
 
@@ -56,23 +55,25 @@ Common to all six:
 |---|---|---|
 | D-01 | Criteria PDFs label many items "script" that the shipped scripts do not test (e.g. N04-04/09/10/13/14, P05-04/06/07/11/12/13, S06-01/04..10/12/14/16/17). The lab 4 criteria call the script a formative aid that does not replace your explanation or the instructor's decision. | A passing script run is never recorded as proof of those IDs; collect your own evidence. Listed in each guide. |
 | D-02 | Lab 5 criteria name `pgrep` and `logger` as required tools; the script checks `top` and `loginctl` instead. | Check the tools you need yourself. |
-| D-03 | Lab 4 criteria list `WORKSTATION_LAB_IP`, `LAB_INTERFACE`, `SERVER_HOST`, `WORKSTATION_HOST` as settings; the shipped script reads none of them. | Documented; no action. |
+| D-03 | Lab 4 criteria list `WORKSTATION_LAB_IP`, `LAB_INTERFACE`, `SERVER_HOST`, `WORKSTATION_HOST` as settings; the script reads none of them. The library accepts `WORKSTATION_HOST` and `SERVER_HOST` but not `LAB_INTERFACE` or `WORKSTATION_LAB_IP` (an unknown key in the settings file only produces a WARN). | Documented; no action. |
 | D-04 | Lab 6 "script" criteria S06-xx are about **your own** script, which the shipped script never executes. | Test your script and keep that output as evidence. |
-| D-05 | The course's example topology (workstation + server, NAT + internal network, VirtualBox) differs from the actual one (VyOS + Linux Server + Linux Client on Proxmox via Tailscale/SSH). | Neither is forced onto the other; see [infrastructure.md](infrastructure.md). |
-| D-06 | The repository's earlier plan (35 issues, "TP00" host preparation, Proxmox ADR) assumed provisioning two Ubuntu VMs from an ISO and treated hypervisor modification as a task. The owner's environment already exists and the host must not be changed without authorization. | Old plan retired; see [roadmap.md](roadmap.md). |
-| D-07 | The earlier README quoted assessment points (20/40/40, thresholds) from "lecture slides". Those slides are not in `docs/Lab_ICA0001/`. | Not carried over. TODO: verify from the original source. |
-| D-08 | The earlier docs gave the deadline as 11 December 2026. | Not repeated. TODO: verify the current deadline. |
-| D-09 | The course sample document is Estonian; the documentation rules do not name a language. The earlier plan assumed Estonian. | TODO: confirm the language with the instructor. |
-| D-10 | Lab 1 slides point to an Ubuntu 26.04 LTS mirror folder as the ISO source. | Take the exact release/URL from the current slides when doing lab 1. |
+| D-05 | Lab 1 criteria describe a persistence comparison with an earlier run; the library only prints boot id and uptime. | Compare outputs before/after the restart yourself (lab 1 `collect-baseline.sh` helps). |
+| D-06 | The course's example topology (workstation + server, NAT + internal network, VirtualBox) differs from the actual one (VyOS + Linux Server + Linux Client on Proxmox, reached over SSH). | Neither is forced onto the other; see [infrastructure.md](infrastructure.md). |
+| D-07 | The repository's earlier plan (35 issues, "TP00" host preparation, Proxmox ADR) assumed provisioning two Ubuntu VMs from an ISO and treated hypervisor modification as a task. The environment already exists and the host must not be changed without authorization. | Old plan retired; see [roadmap.md](roadmap.md). |
+| D-08 | The earlier README quoted assessment points (20/40/40, thresholds) from "lecture slides" that are not in `docs/Lab_ICA0001/`. | Not carried over. TODO: verify from the original source. |
+| D-09 | The earlier docs gave the deadline as 11 December 2026. | Not repeated. TODO: verify the current deadline. |
+| D-10 | The course sample document is Estonian; the documentation rules do not name a language. | TODO: confirm the language with the instructor. |
+| D-11 | Lab 1 slides point to an Ubuntu 26.04 LTS mirror folder as the ISO source. | Take the exact release/URL from the current slides when doing lab 1. |
+| D-12 | An earlier revision of this repository kept the course scripts local-only and untracked. The owner decided they are ordinary project code. | They are tracked under `scripts/`; the PDFs stay local-only. |
 
 ## What a check leaves on a VM
 
 | Script kind | Mechanism | Left on the VM |
 |---|---|---|
-| Project (self-contained) | piped to `bash -s` on stdin | nothing, unless the script itself writes something (project checks here are read-only) |
-| Teacher (needs sibling files) | tar stream into `mktemp -d` (`/tmp/ica0001-check.XXXXXX`), run from there, removed on exit by a trap | temp directory only if the SSH session is killed hard (list with `ls -d /tmp/ica0001-check.*`, delete by hand); plus the library's own state (item 3) |
+| Self-contained (ours) | piped to `bash -s` on stdin | nothing (our scripts are read-only) |
+| Needs sibling files (course scripts) | tar stream into `mktemp -d` (`/tmp/ica0001-check.XXXXXX`), run from there with stdin closed, removed on exit by a trap; `XDG_STATE_HOME` inside it | only if the SSH session is killed hard: the temp directory (list with `ls -d /tmp/ica0001-check.*`, delete by hand). Unless a check itself does something (lab 5 starts and ends its own probe), nothing else |
 
-## Evidence the final document needs (from the course documentation rules)
+## What the final document needs (from the course documentation rules)
 
 One individual consolidated document for the whole course; a section per lab with goal, configuration/changes,
 verification, result, conclusion; evidence next to its section with an explanation of what it proves; long logs and

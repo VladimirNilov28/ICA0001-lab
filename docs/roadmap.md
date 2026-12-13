@@ -6,23 +6,23 @@ Academic requirements come first; anything else (CI polish, extra checks) waits.
 
 ## Status (the one place status is summarised; details live in each lab's notes)
 
-| Lab | Notes | Guide | Teacher script | Status |
+| Lab | Notes | Guide | Check scripts | Status |
 |---|---|---|---|---|
-| 1 Setup, installation, baseline | [notes](../labs/lab01/notes.md) | [guide](../labs/lab01/guide.md) | BLOCKED: library missing | NOT STARTED |
-| 2 Command line, files, help | [notes](../labs/lab02/notes.md) | [guide](../labs/lab02/guide.md) | BLOCKED: library missing | NOT STARTED |
-| 3 Software, users, permissions | [notes](../labs/lab03/notes.md) | [guide](../labs/lab03/guide.md) | BLOCKED: library missing | NOT STARTED |
-| 4 Network, firewall, SSH | [notes](../labs/lab04/notes.md) | [guide](../labs/lab04/guide.md) | BLOCKED: library missing | NOT STARTED |
-| 5 Processes, services, logs | [notes](../labs/lab05/notes.md) | [guide](../labs/lab05/guide.md) | BLOCKED: library missing | NOT STARTED |
-| 6 Scripting, backup, diagnostics | [notes](../labs/lab06/notes.md) | [guide](../labs/lab06/guide.md) | BLOCKED: library missing | NOT STARTED |
+| 1 Setup, installation, baseline | [notes](../labs/lab01/notes.md) | [guide](../labs/lab01/guide.md) | NOT RUN | NOT STARTED |
+| 2 Command line, files, help | [notes](../labs/lab02/notes.md) | [guide](../labs/lab02/guide.md) | NOT RUN | NOT STARTED |
+| 3 Software, users, permissions | [notes](../labs/lab03/notes.md) | [guide](../labs/lab03/guide.md) | NOT RUN | NOT STARTED |
+| 4 Network, firewall, SSH | [notes](../labs/lab04/notes.md) | [guide](../labs/lab04/guide.md) | NOT RUN | NOT STARTED |
+| 5 Processes, services, logs | [notes](../labs/lab05/notes.md) | [guide](../labs/lab05/guide.md) | NOT RUN | NOT STARTED |
+| 6 Scripting, backup, diagnostics | [notes](../labs/lab06/notes.md) | [guide](../labs/lab06/guide.md) | NOT RUN | NOT STARTED |
 
 "NOT STARTED" is the recorded state of this repository: no lab step, check or VM inspection has been performed from it.
 Whether you did lab work elsewhere before the reorganisation is not known here; update the rows when you transfer real results.
 
 ## Before lab 1
 
-1. Obtain `lib/ica0001-check-lib.sh` from the instructor (see [course-notes.md](course-notes.md)). Without it teacher checks stay `BLOCKED`.
+1. Read [course-notes.md](course-notes.md) (how the course scripts work, which criteria they do not test) and decide the `sudo` question for root-only checks.
 2. Fill the VM table in [infrastructure.md](infrastructure.md) from inspection, and resolve questions I-01..I-03.
-3. Confirm the final-document language and the deadline (D-08, D-09).
+3. Confirm the final-document language and the deadline (D-09, D-10).
 4. Set up the check runner and run the harmless `--lab common` check once (README).
 
 ## Old GitHub plan (needs revision)

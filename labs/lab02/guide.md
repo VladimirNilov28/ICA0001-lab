@@ -2,7 +2,7 @@
 
 Course files (local only, `docs/Lab_ICA0001/02/`): `oppijale.pdf`, `02-kasurida-ja-failisusteemid.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf` (CH01–CH20), `kontrollkriteeriumid.pdf` (TP02-K01..K28),
-`kordamiskusimused.pdf`, `02-kasurida-failid-ja-abi.sh` (teacher self-check). Notes: [notes.md](notes.md).
+`kordamiskusimused.pdf`, `02-kasurida-failid-ja-abi.sh` (course self-check, now `scripts/checks/02-cli-files/cli-workspace-check.sh`). Notes: [notes.md](notes.md).
 
 ## What this lab is for
 
@@ -39,12 +39,13 @@ CH16 `df` vs `du` · CH17 inode usage · CH18 `locate` vs `find` · CH19 exit co
 
 ## Checks
 
-| Kind | What | Command |
+| Script (`scripts/checks/…`) | What | Command |
 |---|---|---|
-| Teacher script | `02-kasurida-failid-ja-abi.sh` | `pytest checks --target VM --lab 2 --kind teacher` |
-| Project scripts | none yet (CH01–CH20 are your own commands; capture them as evidence) | – |
+| `02-cli-files/cli-workspace-check.sh` | Course self-check, see below | `pytest remote --target VM --lab 2` |
 
-**Teacher script, by reading its source** (helper library missing; see [docs/course-notes.md](../../docs/course-notes.md)):
+Other scripts for this lab: no further scripts yet (CH01–CH20 are your own commands; capture them as evidence). `-k cli-workspace` selects just this script.
+
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)):
 Ubuntu detected; `man find grep lsblk findmnt df du stat realpath` present; `$HOME` readable and writable;
 FHS directories exist; root file system and inode use below 90 %; if `M2_ROOT` is set, the practice tree has at
 least 3 files, 2 sub-directories, a symlink, a hidden object, a hard-linked file and a non-empty file named `*otsing*`.

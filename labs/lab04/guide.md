@@ -2,7 +2,7 @@
 
 Course files (local only, `docs/Lab_ICA0001/04/`): `oppijale.pdf`, `04-vork-tulemuur-ja-ssh.pdf` (slides, 47 pages),
 `oppematerjal.pdf`, `harjutusulesanded.pdf`, `kontrollkriteeriumid.pdf` (N04-01..16 script, M04-01..11 manual),
-`kordamiskusimused.pdf`, `ssh-joonis.jpg` (SSH figure), `04-vork-tulemüür-ja-ssh.sh` (teacher self-check).
+`kordamiskusimused.pdf`, `ssh-joonis.jpg` (SSH figure), `04-vork-tulemüür-ja-ssh.sh` (course self-check, now `scripts/checks/04-network-ssh/network-firewall-ssh-check.sh`).
 Notes: [notes.md](notes.md).
 
 ## What this lab is for
@@ -43,12 +43,13 @@ update · SSH config alias · separate key `restrict` test · OpenSSH 10.5 diagn
 
 ## Checks
 
-| Kind | What | Command |
+| Script (`scripts/checks/…`) | What | Command |
 |---|---|---|
-| Teacher script | `04-vork-tulemüür-ja-ssh.sh` | `pytest checks --target VM --lab 4 --kind teacher` |
-| Project scripts | none yet | – |
+| `04-network-ssh/network-firewall-ssh-check.sh` | Course self-check, see below | `pytest remote --target VM --lab 4` |
 
-**Teacher script, by reading its source** (helper library missing; see [docs/course-notes.md](../../docs/course-notes.md)):
+Other scripts for this lab: no further scripts yet. `-k network-firewall` selects just this script.
+
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)):
 `ip ss ssh ssh-keygen` present; OpenSSH client version, installed and candidate package versions; a non-loopback
 interface; default route (WARN if absent); Netplan YAML files exist; a route to `SERVER_LAB_IP`; `SSH_PORT` numeric and in
 range; `SSH_PUBLIC_KEY` readable; **from the machine it runs on** a key-only `ssh` attempt to `SSH_USER@SERVER_LAB_IP:SSH_PORT`

@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/01/`): `oppijale.pdf` (short learner guide, read first),
 `01-labor-ja-paigaldamine.pdf` (slides), `oppematerjal.pdf` (study text), `harjutusulesanded.pdf` (20 exercises),
 `kontrollkriteeriumid.pdf` (criteria TP01-K01..K20), `kordamiskusimused.pdf` (review questions),
-`01-labor-paigaldus-ja-algseis.sh` (teacher self-check). Notes: [notes.md](notes.md).
+`01-labor-paigaldus-ja-algseis.sh` (course self-check, now `scripts/checks/01-baseline/system-baseline-check.sh`). Notes: [notes.md](notes.md).
 
 ## What this lab is for
 
@@ -40,18 +40,19 @@ identifiable and is recoverable.
 
 ## Checks
 
-| Kind | What | Command |
+| Script (`scripts/checks/…`) | What | Command |
 |---|---|---|
-| Teacher script | `01-labor-paigaldus-ja-algseis.sh` | `pytest checks --target VM --lab 1 --kind teacher` |
-| Project script | `checks/01/baseline.sh`: runs the baseline commands, prints everything (evidence collector) | `pytest checks --target VM --lab 1 --kind project` |
-| Project script | `checks/common/identify.sh`: which machine am I on | `pytest checks --target VM --lab common` |
+| `01-baseline/system-baseline-check.sh` | Course self-check, see below | `pytest remote --target VM --lab 1 -k system-baseline` |
+| `01-baseline/collect-baseline.sh` | Our evidence collector: runs the baseline commands and prints everything, no verdict on values | `pytest remote --target VM --lab 1 -k collect-baseline` |
+| `common/identify-host.sh` | Which machine am I on | `pytest remote --target VM --lab common` |
 
-**Teacher script, by reading its source** (its helper library is not in the materials; see
-[docs/course-notes.md](../../docs/course-notes.md)): checks the OS is Ubuntu, a host name is set (and equals the
+`pytest remote --target VM --lab 1` runs both lab 1 scripts.
+
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)): checks the OS is Ubuntu, a host name is set (and equals the
 expected name for `ROLE`), root filesystem and `lsblk` readable, a non-loopback interface is UP with an address,
 `~/.ssh` is 700, an Ed25519 public key file is readable (needs `SSH_PUBLIC_KEY`), `openssh-server` is installed when
 `ROLE=server`, an evidence folder is non-empty (needs `EVIDENCE_ROOT`), no failed units, and a boot-persistence
-comparison (inside the library, unverified).
+check that only reads the boot id and uptime (it does not compare with an earlier run, although the criteria describe such a comparison).
 
 **It does not check** (the course says so itself): ISO origin and hash, hypervisor settings (CPU, RAM, disk, UEFI,
 adapters), that two VMs with different roles exist, which adapter is NAT vs lab network, backup independence,

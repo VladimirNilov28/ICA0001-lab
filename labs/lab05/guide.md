@@ -2,7 +2,7 @@
 
 Course files (local only, `docs/Lab_ICA0001/05/`): `oppijale.pdf`, `05-protsessid-teenused-ja-logid.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf`, `kontrollkriteeriumid.pdf` (P05-01..14 script, M05-01..08 manual),
-`kordamiskusimused.pdf`, `05-protsessid-teenused-ja-logid.sh` (teacher self-check). Notes: [notes.md](notes.md).
+`kordamiskusimused.pdf`, `05-protsessid-teenused-ja-logid.sh` (course self-check, now `scripts/checks/05-services-logs/processes-services-logs-check.sh`). Notes: [notes.md](notes.md).
 
 ## What this lab is for
 
@@ -37,12 +37,13 @@ Optional: classic log file · `logrotate` dry run · service drop-in file.
 
 ## Checks
 
-| Kind | What | Command |
+| Script (`scripts/checks/…`) | What | Command |
 |---|---|---|
-| Teacher script | `05-protsessid-teenused-ja-logid.sh` | `pytest checks --target VM --lab 5 --kind teacher` |
-| Project scripts | none yet | – |
+| `05-services-logs/processes-services-logs-check.sh` | Course self-check, see below | `pytest remote --target VM --lab 5` |
 
-**Teacher script, by reading its source** (helper library missing; see [docs/course-notes.md](../../docs/course-notes.md)):
+Other scripts for this lab: no further scripts yet. `-k processes-services` selects just this script.
+
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)):
 tools `ps top systemctl journalctl systemd-analyze loginctl`; process count; failed units; counts of enabled units and
 timers; error-priority log lines of this boot (always printed as a WARN to be read, not a verdict); journal disk usage
 readable; **it starts a `sleep 30` process, changes its nice value to 5, ends it with TERM and always cleans up**; with
