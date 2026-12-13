@@ -1,10 +1,6 @@
 # Infrastructure
 
-Everything here is either **stated by the owner** (not independently verified) or `TODO: verify`.
-Nothing was inspected from the repository: no connection to Proxmox, Tailscale or any VM was made while writing it.
-Do not fill in addresses, VM IDs, bridge names or sizes from memory; copy them from observed command output.
-
-## Working setup (stated by the owner)
+## Working setup 
 
 ```text
 MacBook (this repository, pytest, ssh)
@@ -14,19 +10,19 @@ Home Proxmox host  ->  VyOS VM, Linux Server VM, Linux Client VM
 ```
 
 | Item | Value |
-|---|---|
-| Where the repository, notes, pytest and the `.sh` checks live | MacBook only |
-| How checks reach a VM | `ssh` from the MacBook; script text is sent from the MacBook, output and exit status come back and are stored in `results/` (ignored by Git) |
+| --- | --- |
+| Where the repository, notes, pytest and the `.sh` checks live | External machine with configured connection to proxmox (e.g MacBook) |
+| How checks reach a VM | `ssh` from the external machine; script text is sent from the external machine, output and exit status come back and are stored in `results/` (ignored by Git) |
 | What is installed on the VMs for checks | Nothing permanent; see "What a check leaves on a VM" in [course-notes.md](course-notes.md) |
 | SSH host names, users, keys, addresses | In `~/.ssh/config` on the MacBook, never in the repository |
 
 ## VMs
 
 | VM | Role | OS / version | Reached via | Network(s) | Notes |
-|---|---|---|---|---|---|
-| VyOS | TODO: verify (router/firewall?) | TODO: verify | TODO: verify | TODO: verify | The course materials do not mention VyOS |
-| Linux Server | TODO: verify | TODO: verify | TODO: verify | TODO: verify | |
-| Linux Client | TODO: verify | TODO: verify | TODO: verify | TODO: verify | |
+| --- | --- | --- | --- | --- | --- |
+| VyOS | router/firewall | 2026.10.01-0035-rolling | https://vyos.net/get/| NAT and lab network | The course materials do not mention VyOS |
+| Ubuntu Server | General-purpose Linux Server | 26.04.1 LTS | https://ubuntu.com/download/server | lab network | |
+| Ubuntu Desktop | Linux Client | 26.04.1 | https://ubuntu.com/download/desktop | lab network | |
 
 SSH alias per VM is configured locally in `config/targets.toml` (copy of [../config/targets.example.toml](../config/targets.example.toml)) and
 `~/.ssh/config`. Roles are not assumed: fill the table after inspecting each VM
@@ -45,7 +41,7 @@ Status of each question is kept in the tracker ([../ICA0001-tracker.xlsx](../ICA
 Until a question is answered here with observed output, treat it as `TODO: verify`.
 
 | # | Question | Why it matters | Tracked in |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | I-01 | Which of your VMs plays the course's *workstation* and which the *server*? Likely Client and Server, not confirmed | The course scripts take `ROLE` (workstation/server); lab 1, 4, 6 criteria assume both | `#36 VM access path` |
 | I-02 | What is VyOS's role relative to the course's NAT + lab network? | Labs 1 and 4 ask you to identify which interface is NAT and which is the lab network, by address and route | `#36 VM access path` |
 | I-03 | Does the instructor accept Proxmox/KVM instead of the examples' VirtualBox, and what replaces OVA export/import for TP01-K17/K18 (backup archive and restore to a new VM ID?) | A checked deviation, not an approved one | `General` GEN-07 |
