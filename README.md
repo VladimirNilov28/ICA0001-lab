@@ -14,11 +14,12 @@ Repository: <https://github.com/VladimirNilov28/ICA0001-lab>
 | keep evidence | `labs/labNN/evidence/` (shared setup: `labs/common/evidence/`) |
 | run a check script | [Running checks](#running-checks); scripts in [scripts/checks/](scripts/checks/README.md) |
 | understand course scripts, discrepancies, open decisions | [docs/course-notes.md](docs/course-notes.md) |
-| see the VM setup (roles unverified) | [docs/infrastructure.md](docs/infrastructure.md) |
+| see the VM setup and recovered history | [docs/infrastructure.md](docs/infrastructure.md), [docs/infrastructure-history.md](docs/infrastructure-history.md) |
 | see evidence rules and how the final document is built | [docs/workflow.md](docs/workflow.md) |
 
-Status lives only in the workbook; guides and notes carry no status tables. Nothing has been verified on a VM from this
-repository yet: every workbook row starts as `NOT STARTED`.
+Status lives only in the workbook; guides and notes carry no status tables. Older conversation excerpts report some
+successful infrastructure checks, but they are not current sanitized evidence from this repository's lab-check runner.
+Course task status remains in the workbook and must be supported by evidence paths before a row is marked `DONE`.
 
 ```text
 MacBook: repo + pytest + ssh ──(your SSH setup)──> lab VMs (VyOS, Linux Server, Linux Client on Proxmox)
@@ -102,7 +103,7 @@ labs/
   lab01 … lab06/                  guide.md · notes.md (YOUR section) · evidence/
   common/evidence/                evidence that belongs to no single lab (VM identification)
 config/                           *.example files tracked; your targets.toml / settings stay local
-docs/                             workflow.md · infrastructure.md · course-notes.md
+docs/                             workflow.md · infrastructure.md · infrastructure-history.md · course-notes.md
   Lab_ICA0001/                    course PDFs and reference text (local only, ignored)
 results/  build/                  generated; ignored
 ```

@@ -2,7 +2,9 @@
 
 Source of truth is the course material in `docs/Lab_ICA0001/` (PDFs and text, local only, never committed). The shell
 checks that came with it now live in the project: [../scripts/checks/README.md](../scripts/checks/README.md). Statements
-about those scripts and the library come from **reading their source**; none has been run against a VM. Descriptions of
+about those scripts and the library come from **reading their source**; none has been run through this repository's
+runner against a VM. Older manually run infrastructure commands are reconstructed separately in
+[infrastructure-history.md](infrastructure-history.md) and do not count as course-check evidence. Descriptions of
 criteria are paraphrases; read the original `kontrollkriteeriumid.pdf` when wording matters.
 
 ## Course materials (local only)
@@ -17,7 +19,7 @@ learner guide · `NN-*.pdf` lecture slides · `oppematerjal.pdf` study text · `
 
 | Lab | Script (`scripts/checks/`) | Settings it reads |
 |---|---|---|
-| 1 | `01-baseline/system-baseline-check.sh` | `ROLE`, `WORKSTATION_HOST`, `SERVER_HOST`, `SSH_PUBLIC_KEY`, `EVIDENCE_ROOT` |
+| 1 | `01-baseline/system-baseline-check.sh` | `ROLE`, `WORKSTATION_HOST`, `SERVER_HOST`, `SSH_PUBLIC_KEY` |
 | 2 | `02-cli-files/cli-workspace-check.sh` | `M2_ROOT` |
 | 3 | `03-users-permissions/software-users-permissions-check.sh` | `PROJECT_GROUPS`, `PROJECT_USERS`, `PROJECT_ROOT`, `SUDOERS_FILE` |
 | 4 | `04-network-ssh/network-firewall-ssh-check.sh` | `ROLE`, `SERVER_LAB_IP`, `SSH_PORT`, `SSH_USER`, `SSH_PUBLIC_KEY`, `LAB_CIDR`; opens an outbound SSH connection from the VM it runs on |

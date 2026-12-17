@@ -43,7 +43,7 @@ identifiable and is recoverable.
 | Script (`scripts/checks/…`) | What | Command |
 |---|---|---|
 | `01-baseline/system-baseline-check.sh` | Course self-check, see below | `pytest remote --target VM --lab 1 -k system-baseline` |
-| `01-baseline/collect-baseline.sh` | Our evidence collector: runs the baseline commands and prints everything, no verdict on values | `pytest remote --target VM --lab 1 -k collect-baseline` |
+| `01-baseline/collect-baseline.sh` | Our evidence collector: runs the baseline commands and prints everything, no verdict on values; service/socket states are recorded even when systemd returns a nonzero state code | `pytest remote --target VM --lab 1 -k collect-baseline` |
 | `common/identify-host.sh` | Which machine am I on | `pytest remote --target VM --lab common` |
 
 `pytest remote --target VM --lab 1` runs both lab 1 scripts.
@@ -51,7 +51,7 @@ identifiable and is recoverable.
 **Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)): checks the OS is Ubuntu, a host name is set (and equals the
 expected name for `ROLE`), root filesystem and `lsblk` readable, a non-loopback interface is UP with an address,
 `~/.ssh` is 700, an Ed25519 public key file is readable (needs `SSH_PUBLIC_KEY`), `openssh-server` is installed when
-`ROLE=server`, an evidence folder is non-empty (needs `EVIDENCE_ROOT`), no failed units, and a boot-persistence
+`ROLE=server`, no failed units, and a boot-persistence
 check that only reads the boot id and uptime (it does not compare with an earlier run, although the criteria describe such a comparison).
 
 **It does not check** (the course says so itself): ISO origin and hash, hypervisor settings (CPU, RAM, disk, UEFI,

@@ -19,6 +19,20 @@ run() {
   fi
 }
 
+# These commands report unit state through both their output and exit status.
+# For example, `systemctl is-enabled ssh` exits nonzero when ssh.service is
+# disabled, which is a valid observation when ssh.socket provides activation.
+# Record the status without treating the reported state as a collection error.
+observe_state() {
+  printf '\n$ %s\n' "$*"
+  if "$@" </dev/null; then
+    rc=0
+  else
+    rc=$?
+  fi
+  printf '(state query exit status: %s)\n' "$rc"
+}
+
 run date --iso-8601=seconds
 run hostnamectl
 run cat "$OS_RELEASE_FILE"
@@ -35,8 +49,14 @@ if [ -d /sys/firmware/efi ]; then echo "UEFI"; else echo "BIOS (no /sys/firmware
 
 # Server-only part, detected by the presence of the ssh unit (no role config needed).
 if systemctl cat ssh >/dev/null 2>&1; then
-  run systemctl is-enabled ssh
-  run systemctl is-active ssh
+  observe_state systemctl is-enabled ssh
+  observe_state systemctl is-active ssh
+  if systemctl cat ssh.socket >/dev/null 2>&1; then
+    observe_state systemctl is-enabled ssh.socket
+    observe_state systemctl is-active ssh.socket
+  else
+    printf '\n(no ssh.socket unit: socket activation not configured)\n'
+  fi
   printf '\n$ ss -lntp | grep :22\n'
   ss -lntp </dev/null 2>&1 | grep -E '(:22[[:space:]]|:22$)' || echo "(nothing listening on :22 visible to this user)"
 else

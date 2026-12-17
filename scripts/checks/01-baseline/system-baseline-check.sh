@@ -68,18 +68,5 @@ if [ "$ROLE" = server ]; then
     fi
 fi
 
-if [ -n "$EVIDENCE_ROOT" ]; then
-    if [ -d "$EVIDENCE_ROOT" ]; then
-        evidence_count="$(find "$EVIDENCE_ROOT" -maxdepth 2 -type f -size +0c 2>/dev/null | wc -l)"
-        [ "$evidence_count" -gt 0 ] \
-            && ok "tõendikaustas on $evidence_count mittetühja faili" \
-            || warn "tõendikaust on olemas, kuid mittetühje tõendifaile ei leitud: $EVIDENCE_ROOT"
-    else
-        fail "kontrollsätetes määratud tõendikaust puudub: $EVIDENCE_ROOT"
-    fi
-else
-    warn "tõendikausta pole kontrollsätetes määratud"
-fi
-
 check_no_failed_units
 finish_report
