@@ -225,11 +225,12 @@ Files are in [evidence/](evidence/). Personal identifiers and key fingerprints a
 ## Open items
 
 Done since the earlier version: updates (K10), GPG check (K02), restart of both VMs (K15), independent backup and restore
-test for the server (K16–K18, partly).
+test for the server (K16–K18, partly), and the Proxmox route check after a host restart. Autostart was set on the Proxmox
+VMs (VyOS first); the workstation VM did not start at boot and needed a manual start, which I did not investigate.
 
 1. **Backup of the workstation (VM 102): not done, decided not needed.** The server is backed up; the workstation is not.
-2. **Proxmox route to 10.10.0.0/24 after a Proxmox host restart: not verified.** The config is corrected and the route
-   works now. A host restart stops all VMs, so I have not done it; I need a separate confirmation for that.
+2. **Proxmox route after a host restart: verified (2026-12-18).** I restarted the Proxmox host. The route came back from the
+   `post-up` line in `/etc/network/interfaces`, and the lab checks passed afterwards. Evidence: `01-proxmox-host-reboot-2026-12-18.txt`.
 3. **RSA key (K13) and the single-adapter layout (K04, K09):** the instructor approved both verbally. There is no written record, so these stay documented deviations.
 
 ## Conclusion (Järeldus)
@@ -237,5 +238,5 @@ test for the server (K16–K18, partly).
 Both VMs run Ubuntu 26.04.1 LTS with UEFI, correct hostnames and a working lab network through VyOS. The installation
 images match the published SHA-256 values, and the checksum file has a good GPG signature. Both VMs are fully updated and
 have been restarted; the baseline checks pass after the restart. The server has an independent backup whose SHA-256 matches
-on the MacBook, and a test copy of it boots to the login prompt. Still open: a backup of the workstation, the Proxmox route
+on the MacBook, and a test copy of it boots to the login prompt. Still open: a backup of the workstation (not needed for this course by my decision), and the instructor's written approval of the RSA key and the single-adapter layout (verbal only so far).
 after a host restart, and the instructor's written approval of the RSA key and the single-adapter layout.

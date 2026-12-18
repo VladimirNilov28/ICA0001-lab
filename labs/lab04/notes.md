@@ -249,7 +249,7 @@ Both VMs were restarted with `systemctl reboot` after all changes, and the check
 - Course self-check (pytest, privileged reads): server PASS 22 / 0 / 0, workstation PASS 20 / 0 / 0.
 
 Evidence: `04-post-reboot-summary-2026-12-18.txt`, `04-pytest-after-reboot-*.txt`.
-The Proxmox host itself was not restarted, so the route on the host is checked only after the fix, not after a host restart.
+The route on the Proxmox host was also checked after a host restart later the same day (see Lab 1).
 
 ## Evidence
 
@@ -296,7 +296,7 @@ Done since the earlier version: workstation SSH hardening (N04-16), the restrict
    `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on each VM there and compare it with the fingerprint my Mac trusts.
    I cannot do this over SSH, because that would be the same channel I am checking.
 2. **M04-05, source-based denial: done at the router level.** The drop point is VyOS (`NAME_OUTSIDE-IN`). What is still missing: a denial at UFW level for a source outside the allowed networks. The server never receives such packets in this lab design, so UFW is not exercised by this test.
-3. **Proxmox route after a host restart: not verified** (see Lab 1, open item 2).
+3. **Proxmox route after a host restart: verified** (see Lab 1, open item 2). The lab checks pass afterwards.
 
 ## Conclusion (Järeldus)
 

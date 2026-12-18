@@ -1,0 +1,29 @@
+Proxmox host reboot, 2026-12-18 (systemctl reboot on the host, 06:32 local).
+Before: no VM had onboot; set onboot=1 for VM 100 (order 1), VM 101 and 102 (order 2). VM 103 onboot=0.
+After boot the route 10.10.0.0/24 via <vyos-wan> dev vmbr0 was present without manual action (from /etc/network/interfaces post-up).
+VM 100 (VyOS) started on its own; VM 101 started on its own; VM 102 did not start at boot (still stopped after ~2 min) and was started manually.
+
+
+
+
+
+
+
+
+
+
+2026-12-18 06:32:43
+10.10.0.0/24 via <vyos-wan> dev vmbr0 
+      VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID       
+       100 vyos                 running    2048               8.00 1529      
+       101 Ubuntu-Server        running    4096              24.00 1945      
+       102 Ubuntu-Client        running    8192              40.00 2110      
+       103 alpine-source        stopped    512                0.36 0         
+VM 100 onboot: 1 startup: order=1,up=60 
+VM 101 onboot: 1 startup: order=2,up=30 
+VM 102 onboot: 1 startup: order=2,up=30 
+VM 103 onboot: 0 
+
+Lab checks after the host reboot (pytest remote, adapted course scripts):
+lab 1 server PASS 15 / WARN 0 / FAIL 0; lab 1 client PASS 14 / WARN 0 / FAIL 0
+lab 4 server PASS 22 / WARN 0 / FAIL 0 (sudo-check); lab 4 client PASS 20 / WARN 0 / FAIL 0 (sudo-check)
