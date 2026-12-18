@@ -1,0 +1,6 @@
+Proxmox host: persistent route in /etc/network/interfaces (vmbr0) corrected.
+Before: post-up ip route replace 10.10.0.0/24 via <old-next-hop> (no reply from that address)
+After : via <vyos-wan> (VyOS WAN, MAC <mac>, the only address that answers)
+Backup of the original file on the host: /root/interfaces.bak-20261218
+Check after the change: running route 10.10.0.0/24 via <vyos-wan> dev vmbr0; lab 10.10.0.1 answers.
+NOT verified: the route after a restart of the Proxmox host (not restarted; that would stop all VMs).

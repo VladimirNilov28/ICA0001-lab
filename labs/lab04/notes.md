@@ -160,7 +160,7 @@ apt-cache policy openssh-server               installed = candidate = 1:10.2p1-2
 ```
 
 Upstream version is 10.2p1. Ubuntu's package revision is `2ubuntu3.8`. Security status comes from the Ubuntu package revision,
-not from the upstream number alone. I did not review the individual security advisories for this revision: **NOT RUN**.
+not from the upstream number alone. I checked the advisory for this revision on 2026-12-18 (see M04-11 in the checks table).
 
 ### 7. SSH forwarding (concepts, checked)
 
@@ -224,12 +224,21 @@ client PASS 16 / WARN 4.
 | M04-08 | Evidence safety | Evidence here is sanitized (placeholders, no keys, no passwords) |
 | M04-09 | `ssh -A` risk | Explained in section 7 |
 | M04-10 | Restrict key test | Done 2026-12-18 with a temporary key, then removed. The normal command works; `ssh -A` gives no agent socket on the server; local port forwarding is refused (`administratively prohibited`), so no data reaches the tunnel; pty allocation is refused. Output: [evidence/04-restrict-key-test-2026-12-18.txt](evidence/04-restrict-key-test-2026-12-18.txt) |
-| M04-11 | Package version reading | Section 6 |
+| M04-11 | Package version reading | Section 6. Advisory check (2026-12-18): USN-8928-1 (14 Oct 2026) fixes several OpenSSH CVEs, among them CVE-2026-106552 (sftp path handling), in `1:10.2p1-2ubuntu3.8`. That is the revision both VMs run, so the fixes are installed |
 
-### Restart check
+### Restart check (2026-12-18)
 
-**NOT RUN.** The SSH hardening on the server was done after its last restart, so the restart check is still open.
-The Proxmox route to 10.10.0.0/24 is not verified after a Proxmox restart either.
+Both VMs were restarted with `systemctl reboot` after all changes, and the checks were run again:
+
+- Addresses and routes: `ens18` static on both, default via `10.10.0.1`.
+- SSH: `ssh` active on both; `sshd -t` and effective values unchanged: `passwordauthentication no`,
+  `allowagentforwarding no`, `permitrootlogin prohibit-password`.
+- UFW: active on both with the same rules.
+- Keys: MacBook → server, workstation → server, server → workstation all work.
+- Course self-check (pytest, privileged reads): server PASS 22 / 0 / 0, workstation PASS 20 / 0 / 0.
+
+Evidence: `04-post-reboot-summary-2026-12-18.txt`, `04-pytest-after-reboot-*.txt`.
+The Proxmox host itself was not restarted, so the route on the host is checked only after the fix, not after a host restart.
 
 ## Evidence
 
@@ -244,6 +253,8 @@ The Proxmox route to 10.10.0.0/24 is not verified after a Proxmox restart either
 | `04-client-hardening-2026-12-18.txt` | The workstation SSH change: script output with `sshd -t`, reload and the effective values, plus a new key session | That the change survives a reboot |
 | `04-restrict-key-test-2026-12-18.txt` | Restrict key behaves as described in section M04-10, and the key was removed afterwards | Anything beyond these four cases |
 | `04-restore-test-2026-12-18.txt` | Saved configs are valid copies (checked on copies, no live restore) | A full restore of a live file |
+| `04-post-reboot-summary-2026-12-18.txt`, `04-pytest-after-reboot-*.txt` | Checks after the restart of both VMs | Host-level behaviour |
+| `04-proxmox-route-fix-2026-12-18.txt` | Persistent route corrected to the VyOS WAN address; check after the change | Route after a Proxmox host restart |
 
 ## Problems and fixes
 
@@ -265,26 +276,22 @@ The Proxmox route to 10.10.0.0/24 is not verified after a Proxmox restart either
 
 ## Open items
 
-Done since the first version of this note: workstation SSH hardening (N04-16), the restrict-key test (M04-10),
-the backup check (M04-06), and the Netplan renderer question (NetworkManager is active).
+Done since the earlier version: workstation SSH hardening (N04-16), the restrict-key test (M04-10), the backup check
+(M04-06), the Netplan renderer question, the restart check, and the advisory check (M04-11).
 
 1. **M04-02: host key fingerprint not compared out of band.** Needs the Proxmox console: run
    `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on each VM there and compare it with the fingerprint my Mac trusts.
    I cannot do this over SSH, because that would be the same channel I am checking.
 2. **M04-05, source-based denial: not done.** A test from a source outside 10.10.0.0/24 and the management network needs
-   a third network, which the lab does not have. The port-based denial test (TCP 80 dropped, TCP 22 on the same route open)
+   a third network, which the lab does not have. The port-based test (TCP 80 dropped, TCP 22 on the same route open)
    is the evidence I have.
-3. **Restart check (N04 section "after a reboot"): not done.** A reboot of the server drops SSH for a few minutes.
-   I will do it only after confirmation, then re-run the self-check and the manual checks.
-4. **Proxmox route to 10.10.0.0/24 after a Proxmox restart: not verified** (see Lab 1, open item 3).
-5. **M04-11, advisory review: not done.** Checking the Ubuntu security notices for the package revision
-   `1:10.2p1-2ubuntu3.8` is still open.
+3. **Proxmox route after a host restart: not verified** (see Lab 1, open item 2).
 
 ## Conclusion (Järeldus)
 
 The lab network works through VyOS. Both VMs have static addresses, names resolve, and key login works in both directions.
-Both SSH servers accept only key logins and have agent forwarding off, checked with `sshd -T`. UFW is active on both with
-default deny for incoming traffic. The adapted course checks pass with privileged reads (server 22, workstation 20).
-The restrict-key behaviour and the backup files are checked. Still open: the out-of-band host key comparison (M04-02),
-the source-based denial test (M04-05, needs a third network), the restart check, the Proxmox route persistence, and the
-advisory review of the OpenSSH revision (M04-11).
+Both SSH servers accept only key logins and have agent forwarding off, checked with `sshd -T`, and this still holds after
+a restart of both VMs. UFW is active on both with default deny for incoming traffic. The adapted course checks pass with
+privileged reads (server 22, workstation 20). The restrict-key behaviour, the backup files and the OpenSSH advisory are
+checked. Still open: the out-of-band host key comparison (M04-02), the source-based denial test (M04-05, needs a third
+network), and the Proxmox route after a host restart.

@@ -106,7 +106,7 @@ address in the DHCP server, which keeps the next hop stable. Then I added the ro
 ip route add 10.10.0.0/24 via <VYOS_WAN_IP>
 ```
 
-This route exists only until the next Proxmox restart. Persistence is not verified (see Open items).
+The route is written into `/etc/network/interfaces` on `vmbr0` (`post-up ip route replace`). On 2026-12-18 I found that the saved next hop was an old address that does not answer, and corrected it to the VyOS WAN address (evidence: [04-proxmox-route-fix-2026-12-18.txt](../lab04/evidence/04-proxmox-route-fix-2026-12-18.txt)). It has not been tested across a Proxmox host restart (see Open items).
 
 ### 6. Addresses of the Ubuntu VMs
 
@@ -138,18 +138,28 @@ The criteria ask for an Ed25519 key. My instructor approved RSA for this lab, so
 
 The server also has an Ed25519 key for the Proxmox host. That key is not the lab key.
 
-### 9. Restart
+### 9. Restart (K15)
 
-After the updates I restarted the server and the workstation and re-ran the baseline checks. Both passed.
-The current uptime (server since 2026-12-17 16:42, workstation since 2026-12-17 18:43) is consistent with those restarts.
-I did not repeat a restart test on 2026-12-18.
+On 2026-12-18 I restarted both guests with `systemctl reboot`, one after the other. The server came back at 03:26 UTC,
+the workstation at about 05:26 local time. After each restart: static `ens18` address, default route via `10.10.0.1`,
+`ssh` active, 0 failed units, kernel `7.0.0-48-generic`. The baseline checks were run again after both restarts:
+server PASS 15 / WARN 0 / FAIL 0, workstation PASS 14 / WARN 0 / FAIL 0. Evidence: `01-pytest-after-reboot-*.txt`.
 
-### 10. Backup (K16–K18): not done
+### 10. Backup (K16–K18)
 
-This task is deferred. Reason: the Proxmox host has one SSD for the VMs, and I have no second disk configured as a backup
-target. A copy kept on the same storage as the VM does not count as an independent backup. The constraint is storage,
-not RAM. Backup is planned for Lab 6 only if the instructor accepts that; otherwise I need an independent target
-(for example a second disk or a network share) for `vzdump`.
+I made an independent copy of the server (VM 101) on 2026-12-18:
+
+- `vzdump 101 --mode snapshot --compress zstd --storage local` on the Proxmox host. The VM kept running. Archive:
+  3.0 GB, stored under `/var/lib/vz/dump/` on the host.
+- The archive was copied to my MacBook, outside the repository, because a copy on the same host is not independent.
+  SHA-256 is the same on both sides: `57fa54fa…d4d8`. Evidence: `01-backup-vzdump-101-2026-12-18.txt`.
+- Restore test: I restored the archive as a separate VM (VMID 901) with a new MAC address and the network link
+  disconnected, so it could not take over the lab address. It started, and the console showed the Ubuntu login prompt
+  (`ubuntu-server login:`). Evidence: `01-restore-test-901-login-screen.png`. I destroyed VM 901 afterwards.
+  VMs 100, 101 and 102 were not changed by the test.
+
+The restore test shows that the archive boots to a login prompt. It does not prove a login inside the restored
+system, because its network was disconnected. The workstation (VM 102) has no backup.
 
 ## Checks and results (Kontrollimine)
 
@@ -169,7 +179,9 @@ not RAM. Backup is planned for Lab 6 only if the instructor accepts that; otherw
 | 12 | Course script, original file from the archive | `ssh HOST 'bash -s' < 01-labor-paigaldus-ja-algseis.sh` | Server: stops at line 71, `EVIDENCE_ROOT: unbound variable` (2026-12-18). Workstation: same, plus FAIL "key is not Ed25519" | K14 |
 | 13 | Course script, repo copy (adapted), via pytest | `pytest remote --target server --lab 1` | Server PASS 15 / WARN 0 / FAIL 0 (2026-12-18) | K14 |
 | 14 | Course script, repo copy (adapted), via pytest | `pytest remote --target client --lab 1` | Workstation PASS 14 / WARN 0 / FAIL 0 (2026-12-18) | K14 |
-| 15 | Restart persistence | uptime, checks after restart | Consistent with the restarts; the restart test itself was not repeated on 2026-12-18 | K15 (partly) |
+| 15 | Restart persistence | `systemctl reboot` on both VMs, then the baseline checks | Both back after the restart; static addresses, routes, ssh active, 0 failed units; PASS 15 / 0 / 0 and PASS 14 / 0 / 0 (2026-12-18) | K15 |
+| 17 | Independent backup | `vzdump 101 --mode snapshot` on the host, archive copied to the MacBook | 3.0 GB; SHA-256 equal on host and MacBook (2026-12-18) | K16 |
+| 18 | Restore test | `qmrestore` of the archive as VMID 901, NIC disconnected, start | Running; console shows the login prompt; VM 901 destroyed afterwards (2026-12-18) | K17, K18 (partly; workstation not backed up) |
 | 16 | Upgrade run | `apt-get update`, `full-upgrade`, `autoremove` on both VMs | Server 14 upgraded, workstation 54 upgraded; autoremove 0; no reboot-required flag; kernel 7.0.0-48-generic (2026-12-18) | K10 |
 
 Adaptations to the course script (repo copy). Each one is a deviation from the original and is recorded here:
@@ -188,7 +200,10 @@ Files are in [evidence/](evidence/). Personal identifiers and key fingerprints a
 | `01-course-script-original-run-server.txt`, `…-client.txt` | Original course script stops on `EVIDENCE_ROOT` and rejects RSA on the workstation | That the adapted copy is equal to the original |
 | `01-pytest-server-PASS15.txt`, `01-pytest-client-PASS14.txt` | Adapted course checks pass on both VMs, re-run after the upgrade (2026-12-18) | Criteria the script does not test (K01, K16–K18, K19, K20) |
 | `01-gpg-verify-SHA256SUMS.txt` | The published checksum file is signed by the Ubuntu CD Image key (Good signature) | That the key is the one the instructor expects, beyond the published fingerprint |
-| `01-upgrade-server-2026-12-18.txt`, `01-upgrade-client-2026-12-18.txt` | Pending updates before and after, package counts, `dpkg --audit`, reboot-required flag, running kernel | A restart with the new kernel (not tested) |
+| `01-upgrade-server-2026-12-18.txt`, `01-upgrade-client-2026-12-18.txt` | Pending updates before and after, package counts, `dpkg --audit`, reboot-required flag, running kernel | Behaviour after a Proxmox host restart |
+| `01-pytest-after-reboot-server.txt`, `01-pytest-after-reboot-client.txt` | Baseline checks pass after the restart of both VMs | Host-level behaviour |
+| `01-backup-vzdump-101-2026-12-18.txt` | Archive created by vzdump, both SHA-256 values equal | That the archive restores the full system |
+| `01-restore-test-901-2026-12-18.txt`, `01-restore-test-901-login-screen.png` | Archive boots to the Ubuntu login prompt as VM 901 | Login inside the restored system (network disconnected) |
 
 ## Problems and fixes
 
@@ -209,22 +224,19 @@ Files are in [evidence/](evidence/). Personal identifiers and key fingerprints a
 
 ## Open items
 
-Done since the first version of this note: package updates on both VMs (K10) and the GPG signature check (K02).
+Done since the earlier version: updates (K10), GPG check (K02), restart of both VMs (K15), independent backup and restore
+test for the server (K16–K18, partly).
 
-1. **Backup (K16–K18): not done.** Needs a decision with the instructor: either an independent target for `vzdump`
-   (a second disk or a network share) or an agreed deferral to Lab 6.
-2. **Restart check (K15): not repeated.** A reboot of both VMs drops SSH for a few minutes and can change DHCP addresses.
-   I will do it only after confirmation. Afterwards I re-run the baseline checks.
-3. **Proxmox route to 10.10.0.0/24 after a Proxmox restart: not verified.** A command over Tailscale SSH to the host
-   returned the login banner instead of running, so I could not read the host's network configuration.
-   The route is still a runtime route. Making it persistent means editing the Proxmox network config, which I will do
-   only with confirmation and from the host console.
-4. **Written confirmation from the instructor** for the RSA key (K13) and the single-adapter layout (K04, K09).
+1. **Backup of the workstation (VM 102): not done.** The server is backed up; the workstation is not.
+   Decide whether this is needed for the course.
+2. **Proxmox route to 10.10.0.0/24 after a Proxmox host restart: not verified.** The config is corrected and the route
+   works now. A host restart stops all VMs, so I have not done it; I need a separate confirmation for that.
+3. **Written confirmation from the instructor** for the RSA key (K13) and the single-adapter layout (K04, K09).
 
 ## Conclusion (Järeldus)
 
 Both VMs run Ubuntu 26.04.1 LTS with UEFI, correct hostnames and a working lab network through VyOS. The installation
-images match the published SHA-256 values, and the checksum file has a good GPG signature. Both VMs are fully updated
-(0 pending packages, clean `dpkg --audit`). The adapted course checks pass on both VMs. Still open: backup (K16–K18,
-deferred, needs an instructor decision), the restart check (K15), and the persistence of the Proxmox route after a
-Proxmox restart. The RSA key and the single-adapter layout are deviations that depend on the instructor's written approval.
+images match the published SHA-256 values, and the checksum file has a good GPG signature. Both VMs are fully updated and
+have been restarted; the baseline checks pass after the restart. The server has an independent backup whose SHA-256 matches
+on the MacBook, and a test copy of it boots to the login prompt. Still open: a backup of the workstation, the Proxmox route
+after a host restart, and the instructor's written approval of the RSA key and the single-adapter layout.

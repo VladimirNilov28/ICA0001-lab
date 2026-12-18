@@ -1,0 +1,42 @@
+
+# ICA0001 check result
+target:      server
+script:      scripts/checks/01-baseline/system-baseline-check.sh
+mode:        bundle
+started:     2026-12-18T03:27:28+00:00
+duration_s:  0.69
+exit_status: 0
+status:      PASS
+summary:     PASS: remote exit status 0
+--- stdout ---
+ICA0001 01-labor-paigaldus-ja-algseis enesekontroll
+Aeg: 2026-12-18T03:27:29+00:00
+Masin: ubuntu-server | kasutaja: <admin-user>
+Raport: /tmp/ica0001-check.E6Vsqb/state/ica0001/reports/01-labor-paigaldus-ja-algseis-latest.txt
+
+PASS  kontrollsätted loeti failist /tmp/ica0001-check.E6Vsqb/kontrollsatted.conf
+PASS  Ubuntu alus: Ubuntu 26.04.1 LTS
+PASS  Alglaadimise identifikaator on loetav: 9aede4cc…
+PASS  Süsteemi tööaeg: up 1 minute
+PASS  masinanimi on määratud: ubuntu-server
+PASS  masinanimi vastab rollile 'server': ubuntu-server
+PASS  juurfailisüsteem: /dev/mapper/ubuntu--vg-ubuntu--lv ext4 /
+PASS  plokkseadmete olek on loetav
+PASS  vähemalt üks loopback-väline liides on UP
+PASS  vähemalt üks IP-aadress on olemas
+PASS  ~/.ssh õigused on 700
+PASS  avalik võti on loetav (RSA või Ed25519, RSA lubatud õppejõu nõusolekul): /home/<admin-user>/.ssh/authorized_keys
+PASS  võtme sõrmejälg: <fingerprint> (ED25519)
+<fingerprint> (RSA)
+<fingerprint> (RSA)
+PASS  serveri rollis on openssh-server paigaldatud
+PASS  systemd failed-olekus üksusi ei ole
+
+Kokku: PASS=15 WARN=0 FAIL=0
+WARN vajab põhjendust; PASS ei tõenda üksi õpiväljundi saavutamist ega anna hinnet.
+Ava raport: /tmp/ica0001-check.E6Vsqb/state/ica0001/reports/01-labor-paigaldus-ja-algseis-latest.txt
+--- stderr ---
+
+result file: results/01/20261218T032728Z_server_system-baseline-check.sh.txt
+.
+1 passed, 1 deselected in 0.70s

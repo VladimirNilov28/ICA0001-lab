@@ -1,0 +1,4 @@
+Post-reboot checks, 2026-12-18 (both VMs rebooted with systemctl reboot).
+server up since 03:26 UTC, workstation up since 05:26 EET; both: ens18 static, default via 10.10.0.1, ssh active, 0 failed units, kernel 7.0.0-48-generic.
+Keys: MacBook->server OK; workstation->server OK; server->workstation OK.
+UFW active on both; sshd -T: passwordauthentication no, allowagentforwarding no, permitrootlogin prohibit-password on both.

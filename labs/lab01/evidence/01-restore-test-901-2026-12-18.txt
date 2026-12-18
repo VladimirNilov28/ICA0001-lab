@@ -1,0 +1,5 @@
+Restore test: copy of VM 101 restored as VMID 901 on the host (qmrestore --unique 1 --storage local-lvm).
+NIC set to link_down=1 and new MAC, so it could not conflict with 10.10.0.9.
+Start, 90 s later: status running, uptime 91 s, diskread about 290 MB.
+Console screenshot (QEMU screendump): ubuntu-server login prompt, see 01-restore-test-901-login-screen.png.
+VM 901 was stopped and destroyed afterwards (purge); VMs 100, 101, 102 unchanged.
