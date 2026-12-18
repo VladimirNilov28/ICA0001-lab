@@ -55,8 +55,7 @@ with settings: `PROJECT_GROUPS` and `PROJECT_USERS` exist, `PROJECT_ROOT` has SG
 objects carry the directory's group, `SUDOERS_FILE` passes `visudo -cf` and contains no `NOPASSWD: ALL`.
 
 **Needs privileges it does not request:** `/etc/sudoers` is normally not readable by an ordinary user, so that check
-only prints a WARN that tells you to show the checked output to the instructor. The runner does not use `sudo`
-(see [docs/course-notes.md](../../docs/course-notes.md) for the open decision).
+only prints a WARN that tells you to show the checked output to the instructor. The runner does not use `sudo`.
 
 **It does not check**: the access matrix, exact sudo rule scope, denied attempts, ACL justification, special-permission
 audit, persistence in a new session, secrets in evidence. Most criteria are manual (only K01, K02, K06, K11, K23 are
