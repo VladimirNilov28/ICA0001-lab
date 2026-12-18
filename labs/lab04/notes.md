@@ -304,4 +304,4 @@ The lab network works through VyOS. Both VMs have static addresses, names resolv
 Both SSH servers accept only key logins and have agent forwarding off, checked with `sshd -T`, and this still holds after
 a restart of both VMs. UFW is active on both with default deny for incoming traffic. The adapted course checks pass with
 privileged reads (server 22, workstation 20). The restrict-key behaviour, the backup files and the OpenSSH advisory are
-checked. Still open: the out-of-band host key comparison (M04-02), the source-based denial at the router (M04-05: a connection from a third network is dropped by VyOS before it reaches the server), and the Proxmox route after a host restart.
+checked. Still open: only the out-of-band host key comparison (M04-02), which needs the Proxmox console. The source-based denial (M04-05) is documented at the router level; the Proxmox route survived a host restart.
