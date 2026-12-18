@@ -1,0 +1,26 @@
+M04-05 test from a source outside the allowed networks, 2026-12-18.
+
+Setup: Proxmox host gets bridge vmbr2 (172.16.99.1/24, no physical port, not in any UFW rule).
+VM 103 "alpine-source" (Alpine Linux 3.23.8 cloud image, verified SHA-512) on vmbr2, address 172.16.99.10/24,
+default gateway 172.16.99.1 (the Proxmox host, which forwards; ip_forward=1).
+UFW on the server allows only 192.168.88.0/24 and 10.10.0.0/24 for TCP 22.
+
+Results (from the Alpine VM):
+- nc -z -w 6 10.10.0.9 22      -> no connection after 6 s (rc=1)
+- nc -z -w 6 10.10.0.9 80      -> no connection after 6 s (rc=1)
+- ping 172.16.99.1 (host)      -> 2/2 replies
+- ping 10.10.0.1 (VyOS)        -> 0/2 replies
+- ping 10.10.0.9 (server)      -> 0/2 replies
+
+Control (allowed source):
+- workstation 10.10.0.10 -> server TCP 22 -> connected
+
+Where the packets stop:
+- tcpdump on the Proxmox host, interface vmbr0, filter "host 10.10.0.9": SYN 172.16.99.10 -> 10.10.0.9:22 is seen
+  and retransmitted; no SYN-ACK comes back.
+- tcpdump on the server, interface ens18, filter "host 172.16.99.10": 0 packets in 14 s.
+- /var/log/ufw.log on the server: 0 lines with SRC=172.16.99.10.
+
+Conclusion: the connection from the outside source fails before it reaches the server. The drop happens between the
+Proxmox host and the server, most likely in VyOS (no access to VyOS configuration to confirm). The UFW denial itself
+is therefore NOT observed in the log; the test shows that a connection from another network does not succeed.

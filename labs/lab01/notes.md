@@ -129,7 +129,7 @@ On 2026-12-18 `apt list --upgradable` showed 10 packages on the server and 50 on
 
 ### 8. SSH keys
 
-The criteria ask for an Ed25519 key. My instructor approved RSA for this lab, so I used RSA.
+The criteria ask for an Ed25519 key. My instructor approved RSA verbally for this lab, so I used RSA. There is no written record of that approval.
 
 - Workstation → server: an RSA key pair on the workstation. Its public part is in the server account's `authorized_keys`.
   Key login from the workstation to the server works (checked 2026-12-18).
@@ -159,7 +159,7 @@ I made an independent copy of the server (VM 101) on 2026-12-18:
   VMs 100, 101 and 102 were not changed by the test.
 
 The restore test shows that the archive boots to a login prompt. It does not prove a login inside the restored
-system, because its network was disconnected. The workstation (VM 102) has no backup.
+system, because its network was disconnected. The workstation (VM 102) has no backup; I decided that it is not needed for this course.
 
 ## Checks and results (Kontrollimine)
 
@@ -227,11 +227,10 @@ Files are in [evidence/](evidence/). Personal identifiers and key fingerprints a
 Done since the earlier version: updates (K10), GPG check (K02), restart of both VMs (K15), independent backup and restore
 test for the server (K16–K18, partly).
 
-1. **Backup of the workstation (VM 102): not done.** The server is backed up; the workstation is not.
-   Decide whether this is needed for the course.
+1. **Backup of the workstation (VM 102): not done, decided not needed.** The server is backed up; the workstation is not.
 2. **Proxmox route to 10.10.0.0/24 after a Proxmox host restart: not verified.** The config is corrected and the route
    works now. A host restart stops all VMs, so I have not done it; I need a separate confirmation for that.
-3. **Written confirmation from the instructor** for the RSA key (K13) and the single-adapter layout (K04, K09).
+3. **RSA key (K13) and the single-adapter layout (K04, K09):** the instructor approved both verbally. There is no written record, so these stay documented deviations.
 
 ## Conclusion (Järeldus)
 

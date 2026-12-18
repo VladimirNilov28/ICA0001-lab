@@ -172,6 +172,17 @@ not from the upstream number alone. I checked the advisory for this revision on 
 
 `ssh -G ica-server` on the Mac reports `forwardagent no`. The restrict behaviour itself I tested on a temporary key (M04-10 below).
 
+## Third source network (M04-05)
+
+On 2026-12-18 I created a test source outside the networks the server's UFW allows (10.10.0.0/24 and 192.168.88.0/24):
+
+- Proxmox bridge `vmbr2` with no physical port, address `172.16.99.1/24`, added to `/etc/network/interfaces` (backup on the
+  host). `ip_forward` was already on.
+- VM 103 `alpine-source`: Alpine Linux 3.23.8 cloud image (SHA-512 checked against the published value), 1 vCPU,
+  512 MiB, address `172.16.99.10/24`, gateway `172.16.99.1`. It was stopped after the test; the disk is kept.
+
+Results and the reasoning are in the M04-05 row of the checks table and in the evidence file.
+
 ## Checks and results (Kontrollimine)
 
 ### Course self-check (repo copy, with `--sudo-check` for privileged reads)
@@ -218,7 +229,7 @@ client PASS 16 / WARN 4.
 | M04-02 | Host key trust compared out of band | **NOT RUN.** Requires the Proxmox console and a fingerprint from the VM. I accepted the keys over SSH earlier |
 | M04-03 | Test from a new session on the workstation | Done 2026-12-18 (SSH_OK, new session, key) |
 | M04-04 | Allowed path works from the workstation | TCP 22 opens, key SSH succeeds (2026-12-18) |
-| M04-05 | Denied path | Partly. From the workstation, TCP 80 on the server times out after 8 s while TCP 22 on the same route succeeds. That is the firewall dropping the packet. A test from a **different source network** is **NOT RUN**: there is no third network in the lab |
+| M04-05 | Denied path | Two tests. (1) Port-based: from the workstation, TCP 80 on the server times out while TCP 22 on the same route succeeds; UFW logged the TCP 80 drops (7 entries with SRC=10.10.0.10 DPT=80). (2) Source-based, 2026-12-18: a third network (Proxmox bridge vmbr2, 172.16.99.0/24, VM 103 Alpine) cannot open TCP 22 or 80 on the server. The SYN leaves the Proxmox host towards VyOS and never reaches the server; UFW logs nothing for that source. The drop happens before the server, most likely in VyOS, which I cannot check. So the test shows that a connection from another network fails, but not that UFW itself dropped it. Evidence: [04-third-source-test-2026-12-18.txt](evidence/04-third-source-test-2026-12-18.txt) |
 | M04-06 | Way back | Backups checked on copies (2026-12-18): saved server `sshd_config` passes `sshd -t -f`, saved workstation `sshd_config` passes too, Netplan backups parse as YAML, live server config equals its saved copy. I did not restore a live file, so this shows the backups are usable, not a full restore drill. Output: [evidence/04-restore-test-2026-12-18.txt](evidence/04-restore-test-2026-12-18.txt) |
 | M04-07 | Fault diagnosis | Described in Problems and fixes |
 | M04-08 | Evidence safety | Evidence here is sanitized (placeholders, no keys, no passwords) |
@@ -253,6 +264,7 @@ The Proxmox host itself was not restarted, so the route on the host is checked o
 | `04-client-hardening-2026-12-18.txt` | The workstation SSH change: script output with `sshd -t`, reload and the effective values, plus a new key session | That the change survives a reboot |
 | `04-restrict-key-test-2026-12-18.txt` | Restrict key behaves as described in section M04-10, and the key was removed afterwards | Anything beyond these four cases |
 | `04-restore-test-2026-12-18.txt` | Saved configs are valid copies (checked on copies, no live restore) | A full restore of a live file |
+| `04-third-source-test-2026-12-18.txt` | Connection from a source outside the allowed networks fails; packets stop before the server; UFW log has no entry | That UFW itself drops it (drop point not confirmed) |
 | `04-post-reboot-summary-2026-12-18.txt`, `04-pytest-after-reboot-*.txt` | Checks after the restart of both VMs | Host-level behaviour |
 | `04-proxmox-route-fix-2026-12-18.txt` | Persistent route corrected to the VyOS WAN address; check after the change | Route after a Proxmox host restart |
 
@@ -282,9 +294,7 @@ Done since the earlier version: workstation SSH hardening (N04-16), the restrict
 1. **M04-02: host key fingerprint not compared out of band.** Needs the Proxmox console: run
    `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on each VM there and compare it with the fingerprint my Mac trusts.
    I cannot do this over SSH, because that would be the same channel I am checking.
-2. **M04-05, source-based denial: not done.** A test from a source outside 10.10.0.0/24 and the management network needs
-   a third network, which the lab does not have. The port-based test (TCP 80 dropped, TCP 22 on the same route open)
-   is the evidence I have.
+2. **M04-05, source-based denial at UFW level: not confirmed.** The third-network test fails before reaching the server, and its drop point is likely VyOS. Confirming it needs the VyOS configuration (WAN-side firewall rules) and its counters. I have no SSH key for VyOS, so this is for you to check on the router console.
 3. **Proxmox route after a host restart: not verified** (see Lab 1, open item 2).
 
 ## Conclusion (Järeldus)
@@ -293,5 +303,4 @@ The lab network works through VyOS. Both VMs have static addresses, names resolv
 Both SSH servers accept only key logins and have agent forwarding off, checked with `sshd -T`, and this still holds after
 a restart of both VMs. UFW is active on both with default deny for incoming traffic. The adapted course checks pass with
 privileged reads (server 22, workstation 20). The restrict-key behaviour, the backup files and the OpenSSH advisory are
-checked. Still open: the out-of-band host key comparison (M04-02), the source-based denial test (M04-05, needs a third
-network), and the Proxmox route after a host restart.
+checked. Still open: the out-of-band host key comparison (M04-02), the UFW-level source denial (M04-05: a connection from a third network fails before the server, drop point not confirmed), and the Proxmox route after a host restart.
