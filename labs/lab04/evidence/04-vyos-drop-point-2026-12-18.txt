@@ -2,7 +2,7 @@ Drop point for the third-source test (M04-05), read on VyOS 2026.10.01 over SSH 
 Only the firewall part of the configuration is copied here; passwords and keys are left out.
 
 Interfaces: eth0 = WAN (<vyos-wan>, DHCP), eth1 = LAN (10.10.0.1/24)
-Routes: default via 192.168.88.1 (WAN); 10.10.0.0/24 dev eth1
+Routes: default via <home-gateway> (WAN); 10.10.0.0/24 dev eth1
 
 Forward path for traffic from WAN to the lab network (nft, 2026-12-18):
     ip daddr @N_NET-INSIDE-v4 iifname @I_WAN counter packets 231 jump NAME_OUTSIDE-IN   (ipv4-FWD-filter-100)
