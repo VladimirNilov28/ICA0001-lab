@@ -1,0 +1,106 @@
+### identity
+2026-12-18T04:56:09+02:00
+ubuntu-client
+Ubuntu 26.04.1 LTS
+7.0.0-48-generic
+<client-user>
+2026-12-17 18:43:23
+### K05 firmware/storage
+UEFI_yes
+/dev/sda2 ext4 /
+NAME     SIZE TYPE FSTYPE   MOUNTPOINTS
+loop0      4K loop squashfs /snap/bare/5
+loop1     20M loop squashfs /snap/desktop-security-center/151
+loop2   66.8M loop squashfs /snap/core24/1643
+loop3   16.5M loop squashfs /snap/firmware-updater/226
+loop4   14.4M loop squashfs /snap/desktop-security-center/252
+loop5  614.5M loop squashfs /snap/gnome-46-2404/164
+loop6  260.3M loop squashfs /snap/firefox/8763
+loop7   91.7M loop squashfs /snap/gtk-common-themes/1535
+loop8    1.5M loop squashfs /snap/hwctl/123
+loop9    1.5M loop squashfs /snap/hwctl/146
+loop10   402M loop squashfs /snap/mesa-2404/1839
+loop11  14.5M loop squashfs /snap/prompting-client/286
+loop12  18.8M loop squashfs /snap/prompting-client/222
+loop13  11.8M loop squashfs /snap/snap-store/1390
+loop14  50.1M loop squashfs /snap/snapd/27710
+loop15   828K loop squashfs /snap/snapd-desktop-integration/391
+sda       40G disk
+├─sda1     1G part vfat     /boot/efi
+└─sda2  38.9G part ext4     /
+sr0        6G rom  iso9660
+### K08/N04-01/02 links+addr
+lo               UNKNOWN        <mac> <LOOPBACK,UP,LOWER_UP>
+ens18            UP             <mac> <BROADCAST,MULTICAST,UP,LOWER_UP>
+lo               UNKNOWN        127.0.0.1/8 ::1/128
+ens18            UP             10.10.0.10/24 fe80::be24:11ff:fe83:7f/64
+default via 10.10.0.1 dev ens18 proto static metric 100
+10.10.0.0/24 dev ens18 proto kernel scope link src 10.10.0.10 metric 100
+### N04-03 route get
+10.10.0.1 dev ens18 src 10.10.0.10 uid 1000
+    cache
+10.10.0.9 dev ens18 src 10.10.0.10 uid 1000
+    cache
+local 10.10.0.10 dev lo src 10.10.0.10 uid 1000
+    cache <local>
+### N04-04 names
+Global
+         Protocols: -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+  resolv.conf mode: stub
+
+Link 2 (ens18)
+    Current Scopes: DNS
+         Protocols: +DefaultRoute -LLMNR -mDNS -DNSOverTLS DNSSEC=no/unsupported
+Current DNS Server: 10.10.0.1
+       DNS Servers: 10.10.0.1
+        DNS Domain: lab.home.arpa
+     Default Route: yes
+10.10.0.9       ubuntu-server.lab.home.arpa
+fe80::be24:11ff:fe83:7f ubuntu-client
+10.10.0.9       ubuntu-server.lab.home.arpa
+ubuntu-server: 10.10.0.9                                    -- link: ens18
+               (ubuntu-server.lab.home.arpa)
+
+### K10/K11/K12 updates, failed units, packages
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+dpkg_audit_rc=0
+50
+OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026
+openssh-client 1:10.2p1-2ubuntu3.8
+openssh-server 1:10.2p1-2ubuntu3.8
+openssh-server:
+  Installed: 1:10.2p1-2ubuntu3.8
+  Candidate: 1:10.2p1-2ubuntu3.8
+  Version table:
+ *** 1:10.2p1-2ubuntu3.8 500
+        500 http://ee.archive.ubuntu.com/ubuntu resolute-updates/main amd64 Packages
+### N04-05/06/07 service, listener
+enabled
+enabled
+active
+active
+State  Recv-Q Send-Q Local Address:Port Peer Address:Port
+LISTEN 0      4096       127.0.0.1:631       0.0.0.0:*
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*
+LISTEN 0      4096      127.0.0.54:53        0.0.0.0:*
+LISTEN 0      4096   127.0.0.53%lo:53        0.0.0.0:*
+LISTEN 0      4096            [::]:22           [::]:*
+LISTEN 0      4096           [::1]:631          [::]:*
+LOCAL_TCP22_OPEN
+### K13/N04-09/N04-10 keys and perms
+750 <client-user>:<client-user> /home/<client-user>
+700 <client-user>:<client-user> /home/<client-user>/.ssh
+total 20
+-rw------- 1 <client-user> <client-user> 1162 Dec 17 21:46 authorized_keys
+-rw------- 1 <client-user> <client-user> 2610 Dec 17 20:07 client_to_server_rsa
+-rw-r--r-- 1 <client-user> <client-user>  574 Dec 17 20:07 client_to_server_rsa.pub
+-rw------- 1 <client-user> <client-user> 1120 Dec 18 01:04 known_hosts
+-rw------- 1 <client-user> <client-user>  142 Dec 17 20:34 known_hosts.old
+/home/<client-user>/.ssh/client_to_server_rsa.pub
+3072 <fingerprint> <client-user>@ubuntu-client (RSA)
+3072 <fingerprint> <mac-user>@<mac-host> (RSA)
+3072 <fingerprint> <admin-user>@ubuntu-server (RSA)
+### N04-14 done
+END

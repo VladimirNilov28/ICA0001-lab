@@ -1,0 +1,34 @@
+# ICA0001 check result
+target:      client
+script:      scripts/checks/01-baseline/system-baseline-check.sh
+mode:        bundle
+started:     2026-12-18T02:55:18+00:00
+duration_s:  0.22
+exit_status: 0
+status:      PASS
+summary:     PASS: remote exit status 0
+--- stdout ---
+ICA0001 01-labor-paigaldus-ja-algseis enesekontroll
+Aeg: 2026-12-18T04:55:18+02:00
+Masin: ubuntu-client | kasutaja: <client-user>
+Raport: /tmp/<run>/state/ica0001/reports/01-labor-paigaldus-ja-algseis-latest.txt
+
+PASS  kontrollsätted loeti failist /tmp/<run>/kontrollsatted.conf
+PASS  Ubuntu alus: Ubuntu 26.04.1 LTS
+PASS  Alglaadimise identifikaator on loetav: 92507dae…
+PASS  Süsteemi tööaeg: up 10 hours, 11 minutes
+PASS  masinanimi on määratud: ubuntu-client
+PASS  masinanimi vastab rollile 'workstation': ubuntu-client
+PASS  juurfailisüsteem: /dev/sda2 ext4 /
+PASS  plokkseadmete olek on loetav
+PASS  vähemalt üks loopback-väline liides on UP
+PASS  vähemalt üks IP-aadress on olemas
+PASS  ~/.ssh õigused on 700
+PASS  avalik võti on loetav (RSA või Ed25519, RSA lubatud õppejõu nõusolekul): /home/<client-user>/.ssh/client_to_server_rsa.pub
+PASS  võtme sõrmejälg: <fingerprint> (RSA)
+PASS  systemd failed-olekus üksusi ei ole
+
+Kokku: PASS=14 WARN=0 FAIL=0
+WARN vajab põhjendust; PASS ei tõenda üksi õpiväljundi saavutamist ega anna hinnet.
+Ava raport: /tmp/<run>/state/ica0001/reports/01-labor-paigaldus-ja-algseis-latest.txt
+--- stderr ---

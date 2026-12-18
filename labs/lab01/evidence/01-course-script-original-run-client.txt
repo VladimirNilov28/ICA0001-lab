@@ -1,0 +1,20 @@
+ICA0001 01-labor-paigaldus-ja-algseis enesekontroll
+Aeg: 2026-12-18T04:54:02+02:00
+Masin: ubuntu-client | kasutaja: <client-user>
+Raport: /tmp/<run>/state/ica0001/reports/01-labor-paigaldus-ja-algseis-latest.txt
+
+PASS  kontrollsätted loeti failist /tmp/<run>/conf_client.conf
+PASS  Ubuntu alus: Ubuntu 26.04.1 LTS
+PASS  Alglaadimise identifikaator on loetav: 92507dae…
+PASS  Süsteemi tööaeg: up 10 hours, 10 minutes
+PASS  masinanimi on määratud: ubuntu-client
+WARN  tundmatu masina roll kontrollsätetes: client
+WARN  roll on määratud, kuid selle oodatud masinanimi puudub kontrollsätetest
+PASS  juurfailisüsteem: /dev/sda2 ext4 /
+PASS  plokkseadmete olek on loetav
+PASS  vähemalt üks loopback-väline liides on UP
+PASS  vähemalt üks IP-aadress on olemas
+PASS  ~/.ssh õigused on 700
+FAIL  avalik võti ei ole nõutud Ed25519 kujul: /home/<client-user>/.ssh/client_to_server_rsa.pub
+/tmp/<run>/s01.sh: line 71: EVIDENCE_ROOT: unbound variable
+EXIT_CODE=1

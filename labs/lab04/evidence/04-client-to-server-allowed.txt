@@ -1,0 +1,5 @@
+TCP22_OPEN
+SSH_OK from ubuntu-server as <admin-user>
+ssh_rc=0
+forwardagent no
+Pseudo-terminal will not be allocated because stdin is not a terminal.

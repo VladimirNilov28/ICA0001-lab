@@ -1,0 +1,40 @@
+# ICA0001 check result
+target:      client
+script:      scripts/checks/04-network-ssh/network-firewall-ssh-check.sh
+mode:        bundle
+started:     2026-12-18T02:54:44+00:00
+duration_s:  0.68
+exit_status: 0
+status:      PASS
+summary:     PASS: remote exit status 0
+--- stdout ---
+ICA0001 04-vork-tulemüür-ja-ssh enesekontroll
+Aeg: 2026-12-18T04:54:45+02:00
+Masin: ubuntu-client | kasutaja: <client-user>
+Raport: /tmp/<run>/state/ica0001/reports/04-vork-tulemüür-ja-ssh-latest.txt
+
+PASS  kontrollsätted loeti failist /tmp/<run>/kontrollsatted.conf
+PASS  Ubuntu alus: Ubuntu 26.04.1 LTS
+PASS  tööriist olemas: ip
+PASS  tööriist olemas: ss
+PASS  tööriist olemas: ssh
+PASS  tööriist olemas: ssh-keygen
+PASS  OpenSSH kliendi versioonitunnus: OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026
+PASS  paigaldatud OpenSSH paketid: openssh-client=1:10.2p1-2ubuntu3.8 openssh-server=1:10.2p1-2ubuntu3.8
+PASS  OpenSSH pakiallika kandidaatversioonid: openssh-client:1:10.2p1-2ubuntu3.8 openssh-server:1:10.2p1-2ubuntu3.8
+PASS  loopback-väline võrguliides on olemas
+PASS  vaikemarsruut on olemas
+PASS  Netplani seadistusfaile: 2
+PASS  UFW on aktiivne
+PASS  sshd konfiguratsiooni süntaks on korras
+PASS  TCP kuulavaid pesasid: 6; iga kuulaja vajab põhjendust
+PASS  marsruut serverini 10.10.0.9 on olemas
+PASS  SSH port on arvulises vahemikus: 22
+PASS  SSH avalik võti ja sõrmejälg on loetavad: <fingerprint> (RSA)
+PASS  võtmepõhine SSH proov tavakasutajana õnnestus: <admin-user>@10.10.0.9:22
+PASS  UFW reeglistikus leidub laborivõrgule 10.10.0.0/24 SSH-port 22
+
+Kokku: PASS=20 WARN=0 FAIL=0
+WARN vajab põhjendust; PASS ei tõenda üksi õpiväljundi saavutamist ega anna hinnet.
+Ava raport: /tmp/<run>/state/ica0001/reports/04-vork-tulemüür-ja-ssh-latest.txt
+--- stderr ---

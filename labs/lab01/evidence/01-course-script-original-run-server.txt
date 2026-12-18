@@ -1,0 +1,23 @@
+ICA0001 01-labor-paigaldus-ja-algseis enesekontroll
+Aeg: 2026-12-18T02:54:01+00:00
+Masin: ubuntu-server | kasutaja: <admin-user>
+Raport: /tmp/<run>/state/ica0001/reports/01-labor-paigaldus-ja-algseis-latest.txt
+
+PASS  kontrollsätted loeti failist /tmp/<run>/conf_server.conf
+PASS  Ubuntu alus: Ubuntu 26.04.1 LTS
+PASS  Alglaadimise identifikaator on loetav: 4437c53f…
+PASS  Süsteemi tööaeg: up 10 hours, 11 minutes
+PASS  masinanimi on määratud: ubuntu-server
+PASS  masinanimi vastab rollile 'server': ubuntu-server
+PASS  juurfailisüsteem: /dev/mapper/ubuntu--vg-ubuntu--lv ext4 /
+PASS  plokkseadmete olek on loetav
+PASS  vähemalt üks loopback-väline liides on UP
+PASS  vähemalt üks IP-aadress on olemas
+PASS  ~/.ssh õigused on 700
+PASS  Ed25519 avalik võti on loetav: /home/<admin-user>/.ssh/authorized_keys
+PASS  võtme sõrmejälg: <fingerprint> (ED25519)
+<fingerprint> (RSA)
+<fingerprint> (RSA)
+PASS  serveri rollis on openssh-server paigaldatud
+/tmp/<run>/s01.sh: line 71: EVIDENCE_ROOT: unbound variable
+EXIT_CODE=1

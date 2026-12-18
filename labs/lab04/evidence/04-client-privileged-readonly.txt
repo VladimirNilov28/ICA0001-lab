@@ -1,0 +1,64 @@
+
+### K/N04-11 UFW
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    <mgmt-address>
+22/tcp                     ALLOW IN    10.10.0.0/24
+
+--- added
+Added user rules (see 'ufw status' for running firewall):
+ufw allow from <mgmt-address> to any port 22 proto tcp
+ufw allow from 10.10.0.0/24 to any port 22 proto tcp
+### N04-06 sshd -t
+sshd_t_rc=0
+### N04-08/16 effective sshd
+port 22
+permitrootlogin prohibit-password
+pubkeyauthentication yes
+passwordauthentication yes
+kbdinteractiveauthentication no
+x11forwarding yes
+allowtcpforwarding yes
+allowagentforwarding yes
+### sshd drop-ins
+/etc/ssh/sshd_config:PasswordAuthentication yes
+total 0
+### netplan files (secrets-free view)
+total 12
+-rw------- 1 root root 392 Dec 18 00:58 00-installer-config.yaml
+-rw------- 1 root root 392 Dec 18 01:00 00-installer-config.yaml.bak
+-rw------- 1 root root 104 Aug 26 08:35 01-network-manager-all.yaml
+# Static lab address for ens18
+network:
+  ethernets:
+    ens18:
+      dhcp4: false
+      dhcp6: false
+      addresses:
+        - 10.10.0.10/24
+      routes:
+        - to: default
+          via: 10.10.0.1
+      nameservers:
+        addresses:
+          - 10.10.0.1
+        search:
+          - lab.home.arpa
+      set-name: ens18
+  version: 2
+# Let NetworkManager manage all devices on this system
+network:
+  version: 2
+  renderer: NetworkManager
+### listeners with process
+LISTEN 0      4096         0.0.0.0:22        0.0.0.0:*    users:(("sshd",pid=1316,fd=3),("systemd",pid=1,fd=266))
+LISTEN 0      4096            [::]:22           [::]:*    users:(("sshd",pid=1316,fd=4),("systemd",pid=1,fd=277))
+### failed units (root view)
+
+0 loaded units listed.
+END
