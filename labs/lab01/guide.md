@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/01/`): `oppijale.pdf` (short learner guide, read first),
 `01-labor-ja-paigaldamine.pdf` (slides), `oppematerjal.pdf` (study text), `harjutusulesanded.pdf` (20 exercises),
 `kontrollkriteeriumid.pdf` (criteria TP01-K01..K20), `kordamiskusimused.pdf` (review questions),
-`01-labor-paigaldus-ja-algseis.sh` (course self-check, now `scripts/checks/01-baseline/system-baseline-check.sh`). Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#4 Lab 01 Baseline`.
+`01-labor-paigaldus-ja-algseis.sh` (course self-check, now `scripts/checks/01-baseline/system-baseline-check.sh`). Notes: [notes.md](notes.md).
 
 ## What this lab is for
 
@@ -48,7 +48,7 @@ identifiable and is recoverable.
 
 `pytest remote --target VM --lab 1` runs both lab 1 scripts.
 
-**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)): checks the OS is Ubuntu, a host name is set (and equals the
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`): checks the OS is Ubuntu, a host name is set (and equals the
 expected name for `ROLE`), root filesystem and `lsblk` readable, a non-loopback interface is UP with an address,
 `~/.ssh` is 700, an Ed25519 public key file is readable (needs `SSH_PUBLIC_KEY`), `openssh-server` is installed when
 `ROLE=server`, no failed units, and a boot-persistence

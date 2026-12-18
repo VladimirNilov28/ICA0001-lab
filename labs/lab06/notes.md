@@ -3,7 +3,6 @@
 <!-- working:start -->
 > Course work package 06 · Guide: [guide.md](guide.md)
 > Unknown value: `TODO: verify`. Record only what was actually observed.
-> Status, criteria and next steps for this lab live in the tracker: [ICA0001-tracker.xlsx](../../ICA0001-tracker.xlsx), sheet `#28 Lab 06 Scripts Backup`.
 > This file is the written documentation: fill each section as you work. Replace every *italic prompt*.
 <!-- working:end -->
 
@@ -24,7 +23,7 @@
 ## Checks and results (Kontrollimine)
 
 <!-- working:start -->
-One row per command or check script run. Script runs: put the script path under "Command" and your interpretation (what it shows, what it does not check, WARN lines) under "Actual". Pass/fail status of tasks is kept in the tracker, not here.
+One row per command or check script run. Script runs: put the script path under "Command" and your interpretation (what it shows, what it does not check, WARN lines) under "Actual".
 <!-- working:end -->
 
 | # | VM | Command or script | Expected | Actual and interpretation | Exit | Evidence |

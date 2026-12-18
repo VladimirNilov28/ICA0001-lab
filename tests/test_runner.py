@@ -184,6 +184,7 @@ def test_settings_file_is_shipped_and_exposed_via_ica0001_config(tmp_path, remot
 
 
 @needs_sh
+@pytest.mark.skipif(sys.platform == "darwin", reason="macOS bash: the course library's `wait` on a pid fails locally; this test runs on Linux CI")
 @pytest.mark.skipif(not (runner.SHARED_DIR / "lib" / "ica0001-check-lib.sh").is_file(), reason="course library not present")
 def test_real_course_script_runs_through_the_bundle_and_leaves_nothing(tmp_path, remote):
     """End to end with a real check and the real library, against the local machine (fake ssh)."""

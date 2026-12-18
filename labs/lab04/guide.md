@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/04/`): `oppijale.pdf`, `04-vork-tulemuur-ja-ssh.pdf` (slides, 47 pages),
 `oppematerjal.pdf`, `harjutusulesanded.pdf`, `kontrollkriteeriumid.pdf` (N04-01..16 script, M04-01..11 manual),
 `kordamiskusimused.pdf`, `ssh-joonis.jpg` (SSH figure), `04-vork-tulemüür-ja-ssh.sh` (course self-check, now `scripts/checks/04-network-ssh/network-firewall-ssh-check.sh`).
-Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#18 Lab 04 Network SSH`.
+Notes: [notes.md](notes.md).
 
 ## What this lab is for
 
@@ -49,7 +49,7 @@ update · SSH config alias · separate key `restrict` test · OpenSSH 10.5 diagn
 
 Other scripts for this lab: no further scripts yet. `-k network-firewall` selects just this script.
 
-**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)):
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`):
 `ip ss ssh ssh-keygen` present; OpenSSH client version, installed and candidate package versions; a non-loopback
 interface; default route (WARN if absent); Netplan YAML files exist; a route to `SERVER_LAB_IP`; `SSH_PORT` numeric and in
 range; `SSH_PUBLIC_KEY` readable; **from the machine it runs on** a key-only `ssh` attempt to `SSH_USER@SERVER_LAB_IP:SSH_PORT`
@@ -58,7 +58,7 @@ forwarding); with `LAB_CIDR`: a UFW rule mentioning that network and port.
 
 **Needs privileges it does not request:** `ufw status`, `sshd -t` and `sshd -T` need root. As an ordinary user the script
 prints WARN (UFW, `sshd -t`) or skips content (effective sshd settings), so those items are *not verified* by a plain run.
-The runner does not use `sudo` (open decision in [docs/course-notes.md](../../docs/course-notes.md)). The WARN lines are
+The runner does not use `sudo`. The WARN lines are
 not a pass.
 
 **It does not check**: the diagram, name resolution (N04-04), whether the key is in `authorized_keys` (N04-09 asks for it;

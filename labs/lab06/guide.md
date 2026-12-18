@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/06/`): `oppijale.pdf`, `06-skript-varundus-ja-taastamine.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf` (12 mandatory + 3 optional), `kontrollkriteeriumid.pdf` (S06-01..17 and S06-04A
 script, M06-01..08 manual), `kordamiskusimused.pdf`, `06-skript-varundus-ja-tervikdiagnostika.sh` (course self-check, now `scripts/checks/06-backup-diagnostics/backup-restore-diagnostics-check.sh`).
-Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#28 Lab 06 Scripts Backup`.
+Notes: [notes.md](notes.md).
 
 ## What this lab is for
 
@@ -49,7 +49,7 @@ availability, RAID and LVM.
 
 Other scripts for this lab: no further scripts yet; your own backup script is a deliverable, not a check. `-k backup-restore` selects just this script.
 
-**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)):
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`):
 failed units and the boot id/uptime (library; no comparison with earlier runs); tools `bash sha256sum tar rsync stat findmnt`; the given
 backup/restore object exists (SHA-256 of a file, file count of a directory); its report lies under `XDG_STATE_HOME` (the runner points that at its temporary directory, so the check still passes and nothing stays behind); with `STUDENT_SCRIPT`: `bash -n` and `shellcheck` (WARN if shellcheck is missing); with `BACKUP_TARGET`: exists,
 readable tar archive or `SHA256SUMS` verifies; with `BACKUP_SOURCE`: source and target are on different devices

@@ -3,7 +3,7 @@
 Course files (local only, `docs/Lab_ICA0001/03/`): `oppijale.pdf`, `03-tarkvara-kasutajad-ja-oigused.pdf` (slides),
 `oppematerjal.pdf`, `harjutusulesanded.pdf` (24 exercises), `kontrollkriteeriumid.pdf` (TP03-K01..K32),
 `kordamiskusimused.pdf`, `03-tarkvara-kasutajad-ja-oigused(1).sh` (course self-check, now `scripts/checks/03-users-permissions/software-users-permissions-check.sh`; the `(1)` is a duplicate-download
-suffix in the provided file name, left unchanged). Notes: [notes.md](notes.md). Status and criteria: [tracker](../../ICA0001-tracker.xlsx), sheet `#13 Lab 03 Users Perms`.
+suffix in the provided file name, left unchanged). Notes: [notes.md](notes.md).
 
 ## What this lab is for
 
@@ -48,7 +48,7 @@ Manage software and access on the least-privilege principle, and prove the resul
 
 Other scripts for this lab: no further scripts yet. `-k software-users` selects just this script.
 
-**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`; see [docs/course-notes.md](../../docs/course-notes.md)):
+**Course self-check, by reading its source and its library** (`scripts/lib/ica0001-check-lib.sh`):
 tool presence (`apt dpkg id stat getent getfacl sudo visudo`, WARN only); `dpkg --audit`; pending upgrades and a
 simulated `autoremove`; ordinary UID (≥ 1000), home mode 700/750/755; `/etc/sudoers` syntax (only if readable);
 with settings: `PROJECT_GROUPS` and `PROJECT_USERS` exist, `PROJECT_ROOT` has SGID, is group-writable and its

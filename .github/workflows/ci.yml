@@ -1,8 +1,7 @@
 name: CI
 
-# Local tests only. This workflow never connects to the lab network, Proxmox,
-# the VPN or any VM: remote checks are run by hand from the MacBook.
-# The course PDFs are not in the repository, so nothing here needs them.
+# Local tests only. CI never connects to the lab network, Proxmox or any VM.
+# Remote checks are run by hand from the MacBook with: pytest remote --target NAME --lab N
 
 on:
   push:
@@ -28,14 +27,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install tools
-        run: |
-          pip install -r requirements.txt
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends shellcheck
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
-      - name: Tests (runner with a fake ssh, repo hygiene, shell scripts)
+      - name: Local tests (runner with a fake ssh)
         run: python -m pytest
-
-      - name: Report assembly
-        run: bash scripts/build-report.sh

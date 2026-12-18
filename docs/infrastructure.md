@@ -1,6 +1,6 @@
 # Infrastructure
 
-Overview of the real lab environment. Task and lab status live in [../ICA0001-tracker.xlsx](../ICA0001-tracker.xlsx); lab
+Overview of the real lab environment. Lab
 procedures live in `labs/labNN/guide.md`. The longer recovered setup history is in
 [infrastructure-history.md](infrastructure-history.md).
 
@@ -33,7 +33,7 @@ MacBook (repository, pytest runner, Tailscale client)
   VyOS's DHCP-assigned WAN address in MikroTik DHCP and adding a route through that stable next hop; after that,
   Proxmox could ping the VMs. The supplied Proxmox route and ping outputs, along with the owner-reported successful restart, are recorded in [Lab 1 notes](../labs/lab01/notes.md).
 - Checks are sent from the MacBook over SSH; output and exit status come back into `results/` (ignored by Git). Nothing
-  permanent is installed on a VM; see [course-notes.md](course-notes.md).
+  permanent is installed on a VM; 
 - SSH aliases, users, keys and addresses stay in `~/.ssh/config` and the ignored `config/targets.toml`, never in the repository.
 
 ## VMs
@@ -62,9 +62,9 @@ Installation sources: <https://vyos.net/get/>, <https://ubuntu.com/download/serv
 - VyOS is Debian-based, not Ubuntu; the course scripts may only partly apply to it: `TODO: verify`.
 
 Until a point is confirmed with observed output, treat it as unverified. Differences from the course's VirtualBox example
-topology are recorded in [course-notes.md](course-notes.md).
+topology are recorded in the lab notes.
 
 ## Safety
 
 Rules for changing Proxmox, SSH, Netplan and firewalls (authorization, console path, backups, snapshots) are in
-[../AGENTS.md](../AGENTS.md) under "Infrastructure safety".
+

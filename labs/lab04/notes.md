@@ -2,7 +2,6 @@
 
 <!-- working:start -->
 > Course work package 04 · Guide: [guide.md](guide.md)
-> Status, criteria and next steps for this lab live in the tracker: [ICA0001-tracker.xlsx](../../ICA0001-tracker.xlsx), sheet `#18 Lab 04 Network SSH`.
 > This file records the actions, commands, observed results and remaining limits for the lab.
 <!-- working:end -->
 

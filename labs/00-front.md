@@ -4,7 +4,7 @@ title: "ICA0001 – consolidated documentation"
 
 <!-- working:start -->
 > Front matter of the single final document. Fill it in as the labs progress; it is placed before the
-> lab sections by `scripts/build-report.sh`. The course's sample document (`ICA0001-dokumentatsiooni-naidis.md`)
+> lab sections by the final assembly step. The course's sample document (`ICA0001-dokumentatsiooni-naidis.md`)
 > shows the expected level of detail. Language of the final document: TODO: verify with the instructor.
 > Personal data (name, student ID) goes only into the submitted PDF, never into this public repository.
 <!-- working:end -->

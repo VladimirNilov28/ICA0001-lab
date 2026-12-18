@@ -48,11 +48,11 @@ else
 fi
 
 if [ -n "$SSH_PUBLIC_KEY" ]; then
-    if [ -r "$SSH_PUBLIC_KEY" ] && grep -Eq '^(ssh-ed25519|sk-ssh-ed25519@openssh.com)[[:space:]]' "$SSH_PUBLIC_KEY"; then
-        ok "Ed25519 avalik võti on loetav: $SSH_PUBLIC_KEY"
+    if [ -r "$SSH_PUBLIC_KEY" ] && grep -Eq '^(ssh-rsa|ssh-ed25519|sk-ssh-ed25519@openssh.com)[[:space:]]' "$SSH_PUBLIC_KEY"; then
+        ok "avalik võti on loetav (RSA või Ed25519, RSA lubatud õppejõu nõusolekul): $SSH_PUBLIC_KEY"
         have ssh-keygen && ok "võtme sõrmejälg: $(ssh-keygen -lf "$SSH_PUBLIC_KEY" 2>/dev/null | awk '{print $2, $4}')"
     elif [ -r "$SSH_PUBLIC_KEY" ]; then
-        fail "avalik võti ei ole nõutud Ed25519 kujul: $SSH_PUBLIC_KEY"
+        fail "avalik võti ei ole lubatud tüüpi (ssh-ed25519 või ssh-rsa): $SSH_PUBLIC_KEY"
     else
         fail "kontrollsätetes määratud avalik võti puudub: $SSH_PUBLIC_KEY"
     fi
