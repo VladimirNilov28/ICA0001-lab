@@ -174,7 +174,7 @@ not from the upstream number alone. I checked the advisory for this revision on 
 
 ## Third source network (M04-05)
 
-On 2026-12-18 I created a test source outside the networks the server's UFW allows (10.10.0.0/24 and 192.168.88.0/24):
+On 2026-12-18 I created a test source outside the networks the server's UFW allows (10.10.0.0/24 and <mgmt-lan>):
 
 - Proxmox bridge `vmbr2` with no physical port, address `172.16.99.1/24`, added to `/etc/network/interfaces` (backup on the
   host). `ip_forward` was already on.

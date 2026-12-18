@@ -3,7 +3,7 @@ M04-05 test from a source outside the allowed networks, 2026-12-18.
 Setup: Proxmox host gets bridge vmbr2 (172.16.99.1/24, no physical port, not in any UFW rule).
 VM 103 "alpine-source" (Alpine Linux 3.23.8 cloud image, verified SHA-512) on vmbr2, address 172.16.99.10/24,
 default gateway 172.16.99.1 (the Proxmox host, which forwards; ip_forward=1).
-UFW on the server allows only 192.168.88.0/24 and 10.10.0.0/24 for TCP 22.
+UFW on the server allows only <mgmt-lan> and 10.10.0.0/24 for TCP 22.
 
 Results (from the Alpine VM):
 - nc -z -w 6 10.10.0.9 22      -> no connection after 6 s (rc=1)
