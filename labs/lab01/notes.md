@@ -2,7 +2,6 @@
 
 <!-- working:start -->
 > Course work package 01 · Guide: [guide.md](guide.md)
-> Unknown value: `TODO: verify`. Record only what was actually observed.
 > Status, criteria and next steps for this lab live in the tracker: [ICA0001-tracker.xlsx](../../ICA0001-tracker.xlsx), sheet `#4 Lab 01 Baseline`.
 <!-- working:end -->
 
@@ -60,7 +59,7 @@ For this lab, I will use the following virtual machines:
 | VM | Role in this lab | OS / version | Notes |
 |---|---|---|---|
 | VyOS | Router | 2026.10.01-0035-rolling-generic-amd64 | Proxmox VM 100; `eth0` WAN, `eth1` lab side |
-| Ubuntu Server | Server | Ubuntu 26.04.1 LTS | Proxmox VM 101; hostname `ubuntu-server`; current lab address `10.10.0.11` (was `.9` before the latest reboot) |
+| Ubuntu Server | Server | Ubuntu 26.04.1 LTS | Proxmox VM 101; hostname `ubuntu-server`; end-of-Lab 1 address was `10.10.0.11` after DHCP changed it on reboot; later made static as recorded in Lab 4 |
 | Ubuntu Client | Workstation | Ubuntu 26.04.1 LTS observed on first boot | Proxmox VM 102; hostname is now `ubuntu-client`; Linux login account remains separate from the hostname |
 
 The course example gives each Ubuntu VM a NAT adapter and an isolated lab adapter. My instructor
@@ -263,11 +262,11 @@ The route needed approval in the Tailscale admin console. From the MacBook, I te
 ping 10.10.0.9
 ```
 
-The recovered result was successful, confirming that subnet routing worked at that time. After the
-Server's latest reboot and DHCP address change, `ping -c 4 10.10.0.11` from the MacBook also returned
-4/4 replies with no packet loss, confirming that the subnet route still works. The approval record was
-not saved. This confirms a network path to the guest, not SSH authentication to the guest; I document SSH
-access separately. Tailscale Serve was considered but not used for this access path:
+The recovered result was successful, confirming that subnet routing worked at that time. At the end of
+Lab 1, after the Server reboot caused DHCP to change its address, `ping -c 4 10.10.0.11` from the
+MacBook also returned 4/4 replies with no packet loss, confirming that the subnet route still worked.
+The approval record was not saved. This confirms a network path to the guest, not SSH authentication
+to the guest; I document SSH access separately. Tailscale Serve was considered but not used for this access path:
 
 ```bash
 tailscale serve --bg https+insecure://localhost:8006
@@ -285,24 +284,24 @@ and isolated networks without adding a separate NAT adapter to each Ubuntu VM.
 
 ```mermaid
 flowchart LR
-    MacBook[MacBook] -->|Tailscale subnet route 10.10.0.0/24| PVE[Proxmox host<br/>vmbr0: 192.168.88.254]
-    PVE -->|static route 10.10.0.0/24 via 192.168.88.150| VYOSWAN[VyOS eth0 WAN<br/>192.168.88.150]
+    MacBook[MacBook] -->|Tailscale subnet route 10.10.0.0/24| PVE[Proxmox host<br/>vmbr0: <PROXMOX_LAN_IP>]
+    PVE -->|static route 10.10.0.0/24 via <VYOS_WAN_IP>| VYOSWAN[VyOS eth0 WAN<br/><VYOS_WAN_IP>]
     VYOSWAN --> VYOSLAN[VyOS eth1 LAN<br/>10.10.0.1/24]
-    VYOSLAN -->|vmbr1| SERVER[Ubuntu Server<br/>ens18: 10.10.0.11/24 current; .9 before reboot]
+    VYOSLAN -->|vmbr1| SERVER[Ubuntu Server<br/>ens18: 10.10.0.11/24 at end of Lab 1; later set static in Lab 4]
     VYOSLAN -->|vmbr1| CLIENT[Ubuntu Client<br/>ens18: 10.10.0.10/24]
-    ROUTER[Home router<br/>192.168.88.1] ---|vmbr0 outside network| PVE
+    ROUTER[Home router<br/><HOME_ROUTER_IP>] ---|vmbr0 outside network| PVE
     ROUTER --- VYOSWAN
 ```
 
 The Proxmox host initially had no route to `10.10.0.0/24`, so it could not ping the lab VMs. I reserved
-VyOS's WAN address `192.168.88.150` in the MikroTik DHCP server so the route would keep the same next
+VyOS's WAN address `<VYOS_WAN_IP>` in the MikroTik DHCP server so the route would keep the same next
 hop, then added the route on Proxmox. The output I supplied was:
 
 ```text
 root@proxmox:~# ip route show
-default via 192.168.88.1 dev vmbr0 proto kernel onlink
-10.10.0.0/24 via 192.168.88.150 dev vmbr0
-192.168.88.0/24 dev vmbr0 proto kernel scope link src 192.168.88.254
+default via <HOME_ROUTER_IP> dev vmbr0 proto kernel onlink
+10.10.0.0/24 via <VYOS_WAN_IP> dev vmbr0
+<HOME_LAN_CIDR> dev vmbr0 proto kernel scope link src <PROXMOX_LAN_IP>
 ```
 
 I then checked reachability from Proxmox:
@@ -457,14 +456,14 @@ One row per command or check script run. Script runs: put the script path under 
 | 2 | Ubuntu Client (VM 102) | Manual: Proxmox → VM 102 → Hardware | Desktop ISO attached; 4 vCPU, 8 GiB RAM, UEFI, 40 GiB disk, lab bridge | Screenshot shows `ubuntu-26.04.1-desktop-amd64.iso`, 4 vCPU, 8 GiB RAM, OVMF/UEFI, q35, VirtIO SCSI, 40 GiB disk, and `net0` on `vmbr1`. The separate SSH baseline confirms the installed guest boots as Ubuntu Client. | N/A | Hardware screenshot and live SSH check |
 | 3 | VyOS (VM 100) | Manual: Proxmox → VM 100 → Hardware | VyOS ISO attached; WAN and lab adapters | Screenshot shows the VyOS ISO, 2 vCPU, 2 GiB RAM, SeaBIOS, q35, 8 GiB SCSI disk, and VirtIO adapters on `vmbr0` and `vmbr1`. This confirms virtual hardware, not the current guest configuration. | N/A | Hardware screenshot supplied; values transcribed above |
 | 4 | VyOS (VM 100), Ubuntu Server (VM 101) | Historical ping checks plus MacBook `ping -c 4 10.10.0.11` after the full shutdown/start cycle | VyOS and MacBook can reach the Ubuntu Server on the lab network | The recovered ping to the former `.9` address succeeded. After the Server received `.11`, the MacBook's current ping returned 4/4 replies with 0% packet loss. These pings verify network reachability, not SSH authentication. | Success; ping exit 0 | Results summarized in the network section above |
-| 5 | Proxmox host, VyOS (VM 100), Ubuntu VMs (VM 101 and 102) | `ip route get`; pings to `10.10.0.1`, `.10`, and `.11` after the full shutdown/start cycle | Proxmox reaches the lab subnet through VyOS's reserved WAN next hop | The route to both guests uses `192.168.88.150 dev vmbr0`. Proxmox received 4/4 replies from VyOS, Client, and Server. The Client also received 4/4 replies from the Server. | Success; ping exit 0 | Command output and interpretation recorded in the network section above |
+| 5 | Proxmox host, VyOS (VM 100), Ubuntu VMs (VM 101 and 102) | `ip route get`; pings to `10.10.0.1`, `.10`, and `.11` after the full shutdown/start cycle | Proxmox reaches the lab subnet through VyOS's reserved WAN next hop | The route to both guests uses `<VYOS_WAN_IP> dev vmbr0`. Proxmox received 4/4 replies from VyOS, Client, and Server. The Client also received 4/4 replies from the Server. | Success; ping exit 0 | Command output and interpretation recorded in the network section above |
 | 6 | Ubuntu Server (VM 101) | `scripts/checks/01-baseline/collect-baseline.sh` | Collect baseline commands without errors | First run on the old collector exited 1 on the valid `disabled` state for `ssh.service`. After correction, the remote rerun passed: it recorded `ssh.socket` enabled and active, `ssh.service` active, TCP 22 listening, and ended with `RESULT: all baseline commands ran`. | Initial: FAIL; corrected rerun: PASS, exit 0 | Recorded above in this note |
 | 7 | Ubuntu Server (VM 101) | `scripts/checks/01-baseline/system-baseline-check.sh` via `pytest remote --target server --lab 1 -q` | Course baseline self-check after update and restart | PASS: 13 PASS, 1 WARN, 0 FAIL. Role and hostname match; Ubuntu, storage, network, SSH permissions, OpenSSH Server and failed-unit checks passed. The warning is that the Ed25519 key file was not configured; the instructor-approved RSA exception is recorded separately. | PASS; 2 Lab 1 checks passed | Results summarized here; generated result files removed after recording |
 | 8 | Ubuntu Client (VM 102) | Manual first-boot inventory: `hostnamectl --static`, `/etc/os-release`, `uname -a`, `lsblk`, `findmnt`, `ip`, `timedatectl`, `systemctl --failed`, firmware check | Record the newly installed guest's initial state | Ubuntu 26.04.1 LTS, kernel 7.0.0-48-generic, UEFI, 40 GiB disk, ext4 root, `ens18` UP on the lab subnet, default route through VyOS, synchronized clock, and no failed units. The owner then set the hostname to `ubuntu-client`; the login account remains unchanged. | Commands returned output; hostname change reported by owner | Recorded above in this note |
 | 9 | Ubuntu Client (VM 102) | MacBook: `ssh ica-client` | Connect to the workstation over SSH | The owner reports that the alias connects from the MacBook. Remote checks through target `client` subsequently completed. SSH alias details remain local. | Success reported by owner | Recorded above in this note |
 | 10 | Ubuntu Client (VM 102) | `scripts/checks/01-baseline/collect-baseline.sh` via `pytest remote --target client --lab 1 -k collect-baseline` | Collect baseline commands without errors | PASS: Ubuntu 26.04.1 LTS, hostname `ubuntu-client`, kernel 7.0.0-48-generic, UEFI, 40 GiB disk, `ens18` UP on the lab subnet, default route through VyOS, synchronized clock, no failed systemd units. SSH service and socket were enabled and active; TCP 22 was listening. This is the evidence collector, not the course self-check. | PASS; exit 0 | Recorded above in this note |
 | 11 | Ubuntu Client (VM 102) | `scripts/checks/01-baseline/system-baseline-check.sh` via `pytest remote --target client --lab 1 -q` | Course baseline self-check with corrected role and hostname settings | PASS: 12 PASS, 1 WARN, 0 FAIL. Ubuntu, hostname, storage, network, SSH permissions and systemd state passed. The warning is that the Ed25519 key file was not configured; the instructor-approved RSA exception is recorded separately. | PASS; 2 Lab 1 checks passed | Results summarized here; generated result files removed after recording |
-| 12 | Ubuntu Server (VM 101), Ubuntu Client (VM 102) | Read-only SSH: `hostnamectl --static`, `/etc/os-release`, `uname -r`, `findmnt`, EFI directory check, `ip -br address`, `ip route`, `systemctl --failed`, `dpkg --audit`, `apt list --upgradable` | Confirm current identity, boot mode, storage, network and basic system health after restart | Both aliases connected after restart. Server is `ubuntu-server`, Ubuntu 26.04.1 LTS, kernel `7.0.0-48-generic`, root on LVM ext4, EFI present, `ens18` UP at `10.10.0.11/24`, route via `10.10.0.1`; Client is `ubuntu-client`, Ubuntu 26.04.1 LTS, kernel `7.0.0-48-generic`, root `/dev/sda2` ext4, EFI present, `ens18` UP at `10.10.0.10/24`, route via `10.10.0.1`. Both have no failed units, clean dpkg audits, and zero remaining upgradable packages. | PASS; SSH exit 0 on both | Sanitized command results summarized in the SSH section above |
+| 12 | Ubuntu Server (VM 101), Ubuntu Client (VM 102) | Read-only SSH: `hostnamectl --static`, `/etc/os-release`, `uname -r`, `findmnt`, EFI directory check, `ip -br address`, `ip route`, `systemctl --failed`, `dpkg --audit`, `apt list --upgradable` | Confirm identity, boot mode, storage, network and basic system health after restart | At the end of Lab 1, Server was `ubuntu-server`, Ubuntu 26.04.1 LTS, kernel `7.0.0-48-generic`, root on LVM ext4, EFI present, `ens18` UP at `10.10.0.11/24`, route via `10.10.0.1`; Client was `ubuntu-client`, Ubuntu 26.04.1 LTS, kernel `7.0.0-48-generic`, root `/dev/sda2` ext4, EFI present, `ens18` UP at `10.10.0.10/24`, route via `10.10.0.1`. Both had no failed units, clean dpkg audits, and zero remaining upgradable packages. In Lab 4 the Server address was made static at `.9`; see [Lab 4 notes](../lab04/notes.md). | PASS; SSH exit 0 on both | Sanitized command results summarized in the SSH section above |
 | 13 | Ubuntu Server (VM 101), Ubuntu Client (VM 102) | `sudo apt update`; `sudo apt full-upgrade`; `sudo apt autoremove`; `sudo dpkg --audit` | Bring both installations fully up to date and verify package consistency | Server: refreshed stale package index; installed 159 upgrades and 8 new packages; removed 5 unused dependencies; rebooted to kernel `7.0.0-48-generic`. Client: installed 5 security updates; nothing to autoremove. Both now list 0 upgradable packages and produce no dpkg audit output. | Successful; post-restart checks passed | Commands and results summarized in this note |
 | 14 | Ubuntu Server (VM 101), Ubuntu Client (VM 102), Proxmox host | `sudo systemctl poweroff`; verify `qm status` is `stopped`; `qm start`; repeat baseline and network checks | Confirm both VMs boot from disk and required state persists after a full shutdown | Proxmox reported each VM stopped before it was started again. Both returned over SSH with the expected hostnames, Ubuntu 26.04.1 LTS, UEFI, filesystems, lab addresses, clean package state, no failed units, and passing Lab 1 checks. The Server uses kernel `7.0.0-48-generic`. | Successful; both VM checks passed | Results summarized in this note |
 | 15 | Proxmox host | `nproc`; `free -h`; `df -hT`; `pvesm status` | Check available host resources against the VM allocations | The host reports 20 CPU threads and 31 GiB RAM, with 25 GiB available while the VMs run. Ubuntu allocates 8 vCPU and 12 GiB RAM; VyOS adds 2 vCPU and 2 GiB. Proxmox root has 46 GiB free; `local-lvm` has about 114 GiB free on the same host, so that space is not an independent backup destination. | Commands succeeded | Results summarized in the VM hardware section above |
@@ -478,7 +477,7 @@ One row per command or check script run. Script runs: put the script path under 
 | Recorded above in this note | Both Ubuntu versions, kernels, hostnames, firmware, storage, network, package state, SSH socket/service, and post-shutdown check results | Independent backup and recovery |
 | Server baseline checks recorded above in this note | The current course self-check, collector rerun, SSH socket activation, and post-update state | Independent backup or restore |
 | This notes file | Commands, outputs, interpretations, conclusions, and the approved deviations recorded above | Independent VM backup and restore, deferred to the later lab |
-| Tailscale subnet route and ping results | MacBook-to-Ubuntu Server reachability, including a 4/4 ping to the current address after reboot | SSH authentication details, intentionally kept out of this note |
+| Tailscale subnet route and ping results | MacBook-to-Ubuntu Server reachability, including a 4/4 ping to the address assigned at the end of Lab 1 | SSH authentication details, intentionally kept out of this note |
 
 ## Problems and fixes
 
@@ -493,14 +492,13 @@ One row per command or check script run. Script runs: put the script path under 
 1. Both guests run Ubuntu 26.04.1 LTS and have distinct identities: `ubuntu-server` and `ubuntu-client`.
 2. The Proxmox hardware settings and guest checks show UEFI boot on the two Ubuntu VMs.
 3. The Client root filesystem is ext4 on `/dev/sda2`; the Server uses an Ubuntu LVM root on its 24 GiB virtual disk.
-4. The Ubuntu guests use the lab network on `vmbr1`; the Client is `10.10.0.10/24` and the Server is now `10.10.0.11/24`, both with a default route via VyOS at `10.10.0.1`.
+4. The Ubuntu guests use the lab network on `vmbr1`. At the end of Lab 1, Client was `10.10.0.10/24` and Server was `10.10.0.11/24`, both with a default route via VyOS at `10.10.0.1`. In Lab 4, Server was assigned static `10.10.0.9/24`; see [Lab 4 notes](../lab04/notes.md).
 5. The collected baseline reported synchronized time and no failed systemd units on the guests; post-update checks still show no failed units.
 6. On the Server, `ssh.service` is socket-activated: the service unit is disabled directly, while `ssh.socket` is enabled and active and TCP port 22 is listening.
 
 ## Evidence privacy check
 
-The notes contain no passwords, private-key contents, or tailnet device names/addresses. The private network
-addresses retained here are the ones needed to explain the lab route and VM roles. Test commands, outputs,
+The notes contain no passwords, private-key contents, tailnet device names, or tailnet addresses. Proxmox and home-router management addresses are replaced with placeholders; only lab subnet addresses needed to explain the VM routes remain. Test commands, outputs,
 and interpretations are recorded in these notes; the VM-side evidence directory was removed from the check.
 
 ## What I learned

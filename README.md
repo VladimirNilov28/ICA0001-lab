@@ -42,8 +42,9 @@ ssh ica-server true                    # once per VM: accept the host key yourse
 ```
 
 Host names, users, keys and addresses go in `~/.ssh/config` (use the agent), never in the repository.
-`--target NAME` is a key in `config/targets.toml` or directly an ssh alias. Runs use `BatchMode=yes` (no password prompts)
-and the normal host-key checking; they never use `sudo`, `sshpass` or agent forwarding.
+`--target NAME` is a key in `config/targets.toml` or directly an ssh alias. SSH uses `BatchMode=yes` and normal
+host-key checking. The runner does not use `sshpass` or agent forwarding. By default, checks run as the SSH user;
+the Lab 4 self-check has an explicit `--sudo-check` mode for its read-only UFW and `sshd` commands.
 
 ## Running checks
 
@@ -56,9 +57,15 @@ pytest remote --target server --collect-only -q     # list what WOULD run (no co
 pytest remote --target server --lab common          # which machine answered? (read-only)
 pytest remote --target server --lab 1               # all checks for lab 1
 pytest remote --target server --lab 4 -k network-firewall    # one script
+pytest remote --target server --lab 4 -k network-firewall --sudo-check  # Lab 4 privileged read-only checks
 pytest remote --target server --lab 1 --lab 2       # several labs
 pytest remote --target server --lab 6 --script-args "/path/on/the/vm"
 ```
+
+`--sudo-check` loads `SERVER_PSWD` or `CLIENT_PSWD` from the process environment or the ignored, mode-600 `.env`
+file. It supplies the password only to the scoped `sudo` calls in the Lab 4 self-check; the script itself still
+runs as the ordinary SSH user. The password is streamed inside the encrypted SSH bundle to a temporary mode-600
+file on that VM, removed with the bundle, and is not included in the saved result. Do not commit `.env`.
 
 Each run prints the script's output and saves `results/<lab>/<UTC time>_<target>_<script>.txt` (target name, script,
 mode, timestamp, duration, exit status, stdout, stderr).

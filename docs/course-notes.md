@@ -43,10 +43,12 @@ What they have in common (verified by reading `scripts/lib/ica0001-check-lib.sh`
    written/closed. **WARN does not change the status** and the library says so itself: a pass is not a grade and WARN items
    need a justification. The runner maps 2 (for these scripts), 97/98 (bundle set-up) and ssh's 255 to `BLOCKED` (no
    verdict), 1 to `FAIL`.
-5. **None call `sudo`.** `ufw status`, `sshd -t`, `sshd -T` and reading `/etc/sudoers` need root, so an ordinary-user run
-   prints WARN or skips them: *not verified*, not a pass. Running a whole script under `sudo` would change what other
-   checks see (UID, `$HOME`, and the library WARNs about root runs), so the runner does not. **Open decision:** run the
-   root-only commands yourself and keep their output as manual evidence.
+5. **Privileged probes.** `ufw status`, `sshd -t`, `sshd -T` and reading `/etc/sudoers` need root, so an ordinary-user
+   run prints WARN or skips them: *not verified*, not a pass. Lab 4's UFW and `sshd` probes now use the shared
+   `run_privileged` helper only when the owner explicitly passes `--sudo-check`; the script still runs as the ordinary
+   SSH user. The local ignored `.env` supplies the per-target sudo password to a temporary file in the encrypted SSH
+   bundle. No other course check uses sudo. The runner must not execute a whole script as root because that changes
+   UID, `$HOME`, and the library's root-run WARN.
 6. Non-Ubuntu systems get a WARN from `check_ubuntu`, not a FAIL.
 
 Per-lab "covers / does not cover" lists are in each `labs/labNN/guide.md`.

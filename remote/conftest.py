@@ -14,6 +14,11 @@ def pytest_addoption(parser):
     group.addoption("--lab", action="append", default=[], help="01..06 or 'common'; repeatable; default: all labs")
     group.addoption("--script-args", default="", help="arguments passed to every selected script (shell-style string)")
     group.addoption("--ssh-timeout", type=float, default=300, help="seconds before a remote run is abandoned")
+    group.addoption(
+        "--sudo-check",
+        action="store_true",
+        help="use the target's CLIENT_PSWD or SERVER_PSWD for scoped privileged Lab 4 checks",
+    )
 
 
 def pytest_configure(config):

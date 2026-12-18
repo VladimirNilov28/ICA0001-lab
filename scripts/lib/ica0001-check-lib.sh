@@ -39,6 +39,21 @@ warn() { printf 'WARN  %s\n' "$*"; WARN=$((WARN + 1)); }
 fail() { printf 'FAIL  %s\n' "$*"; FAIL=$((FAIL + 1)); }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+# Use scoped sudo only when the remote runner explicitly supplied a temporary
+# password file. The check itself stays under the ordinary user's identity.
+run_privileged() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+        return
+    fi
+    local password_file="${ICA0001_SUDO_PASSWORD_FILE:-}"
+    if [ -n "$password_file" ] && [ -r "$password_file" ]; then
+        sudo -S -p '' -- "$@" < "$password_file"
+    else
+        "$@"
+    fi
+}
+
 trim_value() {
     local value="$1"
     value="${value#"${value%%[![:space:]]*}"}"

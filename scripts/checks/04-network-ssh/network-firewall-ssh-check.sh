@@ -47,14 +47,14 @@ else
 fi
 
 if have ufw; then
-    state="$(ufw status 2>/dev/null | awk -F': ' '/^Status:/{print $2; exit}')"
+    state="$(run_privileged ufw status 2>/dev/null | awk -F': ' '/^Status:/{print $2; exit}')"
     [ "$state" = active ] && ok "UFW on aktiivne" || warn "UFW pole aktiivne või olek pole loetav"
 else
     warn "UFW puudub"
 fi
 
 if have sshd; then
-    sshd -t 2>/dev/null && ok "sshd konfiguratsiooni süntaks on korras" || warn "sshd -t vajab õigusi või leidis vea"
+    run_privileged sshd -t 2>/dev/null && ok "sshd konfiguratsiooni süntaks on korras" || warn "sshd -t vajab õigusi või leidis vea"
 else
     warn "sshd puudub; tööjaamas võib see olla teadlik"
 fi
@@ -96,9 +96,18 @@ else
     warn "SSH avaliku võtme faili pole kontrollsätetes määratud"
 fi
 
-if [ -n "$SERVER_LAB_IP" ] && [ -n "$SSH_USER" ] && [[ "$SSH_PORT" =~ ^[0-9]+$ ]]; then
+if [ "$ROLE" = server ]; then
+    printf 'INFO  Client-to-Server key access is probed from the workstation; server self-login is not tested\n'
+elif [ -n "$SERVER_LAB_IP" ] && [ -n "$SSH_USER" ] && [[ "$SSH_PORT" =~ ^[0-9]+$ ]]; then
     if have timeout; then
-        if timeout 5 ssh -o BatchMode=yes -o ConnectTimeout=4 -o StrictHostKeyChecking=yes \
+        ssh_identity_args=()
+        if [ "$ROLE" = client ] && [[ "$SSH_PUBLIC_KEY" == *.pub ]]; then
+            identity_file="${SSH_PUBLIC_KEY%.pub}"
+            if [ -r "$identity_file" ]; then
+                ssh_identity_args=(-i "$identity_file" -o IdentitiesOnly=yes)
+            fi
+        fi
+        if timeout 5 ssh "${ssh_identity_args[@]}" -o BatchMode=yes -o ConnectTimeout=4 -o StrictHostKeyChecking=yes \
             -p "$SSH_PORT" "$SSH_USER@$SERVER_LAB_IP" true >/dev/null 2>&1; then
             ok "võtmepõhine SSH proov tavakasutajana õnnestus: $SSH_USER@$SERVER_LAB_IP:$SSH_PORT"
         else
@@ -112,7 +121,7 @@ else
 fi
 
 if [ "$ROLE" = server ] && have sshd; then
-    effective_sshd="$(sshd -T 2>/dev/null || true)"
+    effective_sshd="$(run_privileged sshd -T 2>/dev/null || true)"
     if [ -n "$effective_sshd" ]; then
         printf '%s\n' "$effective_sshd" | grep -Eq '^passwordauthentication no$' \
             && ok "sshd tõhus seadistus keelab salasõnaga autentimise" \
@@ -133,7 +142,7 @@ if [ "$ROLE" = server ] && have sshd; then
 fi
 
 if have ufw && [ -n "$LAB_CIDR" ] && [[ "$SSH_PORT" =~ ^[0-9]+$ ]]; then
-    ufw_rules="$(ufw status 2>/dev/null || true)"
+    ufw_rules="$(run_privileged ufw status 2>/dev/null || true)"
     if printf '%s\n' "$ufw_rules" | grep -F "$LAB_CIDR" | grep -Eq "(^|[^0-9])${SSH_PORT}(/tcp)?([^0-9]|$)"; then
         ok "UFW reeglistikus leidub laborivõrgule $LAB_CIDR SSH-port $SSH_PORT"
     else

@@ -10,13 +10,25 @@ import shlex
 
 import pytest
 
-from labcheck.runner import Blocked, run_check, save_result
+from labcheck.runner import Blocked, load_sudo_password, run_check, save_result
 
 
 def test_check(check, target, request, show):
     args = shlex.split(request.config.getoption("--script-args"))
+    sudo_password = None
+    if request.config.getoption("--sudo-check"):
+        try:
+            sudo_password = load_sudo_password(target.name)
+        except Blocked as exc:
+            pytest.fail(str(exc), pytrace=False)
     try:
-        result = run_check(check, target, args=args, timeout=request.config.getoption("--ssh-timeout"))
+        result = run_check(
+            check,
+            target,
+            args=args,
+            timeout=request.config.getoption("--ssh-timeout"),
+            sudo_password=sudo_password,
+        )
     except Blocked as exc:
         pytest.skip(f"BLOCKED: {exc}")
     path = save_result(result)

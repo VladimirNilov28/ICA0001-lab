@@ -2,9 +2,11 @@
 which executes the remote command locally under `sh` with TMPDIR (and HOME)
 pointed at temporary directories, so cleanup behaviour is observable."""
 
+import io
 import json
 import shutil
 import sys
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -75,6 +77,39 @@ def test_target_from_config_with_relative_settings_file(tmp_path):
     cfg = write(tmp_path / "t.toml", '[server]\nssh = "alias-x"\nsettings = "server.conf"\n')
     t = runner.load_target("server", cfg)
     assert t.destination == "alias-x" and t.settings == tmp_path / "server.conf"
+
+
+def test_sudo_password_loads_from_local_env_and_environment_overrides(tmp_path, monkeypatch):
+    env_file = write(tmp_path / ".env", 'CLIENT_PSWD="test client pass!"\nSERVER_PSWD=server-pass\n')
+    env_file.chmod(0o600)
+    assert runner.load_sudo_password("client", env_file) == "test client pass!"
+    assert runner.load_sudo_password("server", env_file) == "server-pass"
+    monkeypatch.setenv("CLIENT_PSWD", "environment override")
+    assert runner.load_sudo_password("client", env_file) == "environment override"
+
+
+def test_sudo_password_rejects_group_or_world_readable_env_file(tmp_path):
+    env_file = write(tmp_path / ".env", "CLIENT_PSWD=test-password\n")
+    env_file.chmod(0o644)
+    with pytest.raises(Blocked, match="chmod 600"):
+        runner.load_sudo_password("client", env_file)
+
+
+def test_sudo_password_is_only_in_restricted_temporary_bundle_file(tmp_path):
+    script = write(
+        tmp_path / "04-network-ssh" / "check.sh",
+        'SCRIPT_DIR="$(dirname "$0")"\n. "$SCRIPT_DIR/lib/ica0001-check-lib.sh"\n',
+    )
+    check = Check("04", script)
+    secret = "not-a-real-password"
+    mode, remote, payload = runner.build_invocation(check, Target("client", "alias"), [], secret)
+
+    assert mode == "bundle"
+    assert secret not in remote
+    with tarfile.open(fileobj=io.BytesIO(payload), mode="r:") as bundle:
+        member = bundle.getmember("sudo-password")
+        assert member.mode == 0o600
+        assert bundle.extractfile(member).read() == (secret + "\n").encode()
 
 
 @pytest.mark.parametrize("body", ['[s]\nssh = "-oProxyCommand=evil"\n', '[s]\nssh = ""\n', '[s]\nsettings = "nope.conf"\n'])

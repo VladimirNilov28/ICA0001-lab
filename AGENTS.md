@@ -27,7 +27,9 @@ Humans should read it too. Start with `README.md` (workflow and commands).
 - Never fabricate execution results, output, measurements, peer reviews or assessment outcomes.
   Not run = `NOT STARTED` in the tracker (`NOT RUN` in prose); could not run = `BLOCKED` plus the reason; ran and failed = `FAIL`. Unknown value = `TODO: verify`.
 - A check proves only what it tests. State what a piece of evidence proves and what it does not.
-- Least privilege: ordinary user; `sudo` only for the specific command that needs it. The runner never uses `sudo`.
+- Least privilege: ordinary user; `sudo` only for the specific command that needs it. The remote runner stays
+  unprivileged by default; `--sudo-check` may use the ignored per-target `.env` password only for the read-only
+  UFW and `sshd` probes in the Lab 4 self-check. Never run the whole check script as root.
 - Out of scope until after the course: Terraform, OpenTofu, Ansible, Kubernetes, Prometheus, Grafana, Packer.
 
 ## Working a lab

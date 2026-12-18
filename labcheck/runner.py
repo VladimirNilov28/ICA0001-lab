@@ -25,8 +25,10 @@ All of these mean "no verdict" (status BLOCKED), not "the check failed".
 from __future__ import annotations
 
 import io
+import os
 import re
 import shlex
+import stat
 import subprocess
 import tarfile
 import time
@@ -40,6 +42,8 @@ SHARED_DIR = ROOT / "scripts"  # holds lib/, searched for files a check sources
 CHECKS_DIR = SHARED_DIR / "checks"
 RESULTS_DIR = ROOT / "results"
 CONFIG_FILE = ROOT / "config" / "targets.toml"
+ENV_FILE = ROOT / ".env"
+SUDO_PASSWORD_VARIABLES = {"client": "CLIENT_PSWD", "server": "SERVER_PSWD"}
 
 # -T: no pty (stdin carries the script). BatchMode: never prompt for a password.
 # Host-key checking is deliberately NOT set here.
@@ -60,7 +64,7 @@ d=$(mktemp -d "${{TMPDIR:-/tmp}}/ica0001-check.XXXXXX") || exit 97
 trap 'rm -rf "$d"' EXIT
 trap 'exit 143' HUP INT TERM
 tar -xf - -C "$d" || exit 98
-cd "$d" && XDG_STATE_HOME="$d/state" {settings}bash ./check.sh{args} </dev/null
+cd "$d" && XDG_STATE_HOME="$d/state" {settings}{sudo_password_file}bash ./check.sh{args} </dev/null
 """
 
 
@@ -158,11 +162,60 @@ def load_target(name: str, config_file: Path | None = None) -> Target:
     return Target(name, destination, settings)
 
 
+def load_sudo_password(target_name: str, env_file: Path | None = None) -> str:
+    """Read an explicitly requested per-VM sudo password from env or a local .env file."""
+    variable = SUDO_PASSWORD_VARIABLES.get(target_name.lower())
+    if variable is None:
+        raise Blocked(f"--sudo-check supports only the configured 'server' and 'client' targets")
+
+    # An already-exported variable takes precedence over the ignored local .env file.
+    value = os.environ.get(variable)
+    if value is not None:
+        password = value
+    else:
+        env_file = env_file or ENV_FILE
+        if not env_file.is_file():
+            raise Blocked(f"{variable} is unset and {env_file.name} was not found")
+        if stat.S_IMODE(env_file.stat().st_mode) & 0o077:
+            raise Blocked(f"{env_file.name} must be readable only by its owner; run chmod 600 {env_file.name}")
+        password = None
+        for line_number, raw in enumerate(env_file.read_text(encoding="utf-8").splitlines(), 1):
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[len("export "):].lstrip()
+            if "=" not in line:
+                raise Blocked(f"invalid .env entry on line {line_number}")
+            key, raw_value = line.split("=", 1)
+            key = key.strip()
+            if key != variable:
+                continue
+            try:
+                parts = shlex.split(raw_value.strip(), comments=False, posix=True)
+            except ValueError as exc:
+                raise Blocked(f"invalid {variable} value in {env_file.name}") from exc
+            if len(parts) != 1:
+                raise Blocked(f"{variable} must be a single-line value in {env_file.name}")
+            password = parts[0]
+        if password is None:
+            raise Blocked(f"{variable} is missing from {env_file.name}")
+
+    if not password or "\n" in password or "\r" in password:
+        raise Blocked(f"{variable} must be a non-empty single-line password")
+    return password
+
+
 def quote(items: list[str]) -> str:
     return "".join(" " + shlex.quote(i) for i in items)
 
 
-def _make_bundle(check: Check, siblings: dict[str, Path], settings: Path | None) -> bytes:
+def _make_bundle(
+    check: Check,
+    siblings: dict[str, Path],
+    settings: Path | None,
+    sudo_password: str | None = None,
+) -> bytes:
     buf = io.BytesIO()
     members = {"check.sh": check.path, **siblings}
     if settings:
@@ -175,16 +228,37 @@ def _make_bundle(check: Check, siblings: dict[str, Path], settings: Path | None)
             info.mode = 0o700 if arcname == "check.sh" else 0o600
             info.mtime = int(time.time())
             tar.addfile(info, io.BytesIO(data))
+        if sudo_password is not None:
+            secret = sudo_password.encode("utf-8") + b"\n"
+            info = tarfile.TarInfo("sudo-password")
+            info.size = len(secret)
+            info.mode = 0o600
+            info.mtime = int(time.time())
+            tar.addfile(info, io.BytesIO(secret))
     return buf.getvalue()
 
 
-def build_invocation(check: Check, target: Target, args: list[str]) -> tuple[str, str, bytes]:
+def build_invocation(
+    check: Check,
+    target: Target,
+    args: list[str],
+    sudo_password: str | None = None,
+) -> tuple[str, str, bytes]:
     """Return (mode, remote command, stdin payload)."""
     if not check.needs_bundle:
+        if sudo_password is not None:
+            raise Blocked("--sudo-check is supported only by bundled Lab 4 course checks")
         return "stdin", f"bash -s --{quote(args)}", check.path.read_bytes()
-    payload = _make_bundle(check, check.siblings(), target.settings)
+    if sudo_password is not None and (check.lab != "04" or not check.uses_course_library):
+        raise Blocked("--sudo-check is supported only by the bundled Lab 4 course self-check")
+    payload = _make_bundle(check, check.siblings(), target.settings, sudo_password)
     settings = f'ICA0001_CONFIG="$d/{SETTINGS_NAME}" ' if target.settings else ""
-    return "bundle", _BUNDLE_SCRIPT.format(settings=settings, args=quote(args)), payload
+    sudo_password_file = 'ICA0001_SUDO_PASSWORD_FILE="$d/sudo-password" ' if sudo_password is not None else ""
+    return "bundle", _BUNDLE_SCRIPT.format(
+        settings=settings,
+        sudo_password_file=sudo_password_file,
+        args=quote(args),
+    ), payload
 
 
 @dataclass
@@ -244,9 +318,10 @@ def run_check(
     args: list[str] | None = None,
     ssh_command: list[str] | None = None,
     timeout: float = 300,
+    sudo_password: str | None = None,
 ) -> Result:
     """Run one check on one target. Raises Blocked if it cannot even be prepared."""
-    mode, remote, payload = build_invocation(check, target, args or [])
+    mode, remote, payload = build_invocation(check, target, args or [], sudo_password)
     argv = [*(ssh_command or ["ssh"]), *SSH_OPTIONS, target.destination, f"sh -c {shlex.quote(remote)}"]
     started = datetime.now(timezone.utc)
     t0 = time.monotonic()
