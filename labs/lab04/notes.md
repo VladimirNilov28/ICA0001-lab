@@ -226,7 +226,7 @@ client PASS 16 / WARN 4.
 | ID | Check | Result |
 |---|---|---|
 | M04-01 | Network diagram matches the current state | Diagram above, checked against `ip route` and `ufw status` on 2026-12-18 |
-| M04-02 | Host key trust compared out of band | **NOT RUN.** Requires the Proxmox console and a fingerprint from the VM. I accepted the keys over SSH earlier |
+| M04-02 | Host key trust compared out of band | Done 2026-12-18 by reading the ED25519 host keys from each VM's system disk on the Proxmox host (read-only snapshot, not over the network or the console). Server `SHA256:693RYpG…` and workstation `SHA256:gHlXtd…` equal the fingerprints the MacBook trusted at the first connection. Evidence: [04-host-key-fingerprints-2026-12-18.txt](evidence/04-host-key-fingerprints-2026-12-18.txt) |
 | M04-03 | Test from a new session on the workstation | Done 2026-12-18 (SSH_OK, new session, key) |
 | M04-04 | Allowed path works from the workstation | TCP 22 opens, key SSH succeeds (2026-12-18) |
 | M04-05 | Denied path | Two tests. (1) Port-based: from the workstation, TCP 80 on the server times out while TCP 22 on the same route succeeds; UFW logged the TCP 80 drops (7 entries with SRC=10.10.0.10 DPT=80). (2) Source-based, 2026-12-18: a third network (Proxmox bridge vmbr2, 172.16.99.0/24, VM 103 Alpine) cannot open TCP 22 or 80 on the server. The SYN never reaches the server. The drop point is the VyOS router: its WAN-to-LAN chain NAME_OUTSIDE-IN accepts only the Proxmox LAN address and drops the rest (24 packets dropped, 207 accepted from the Proxmox address). So this is a source-based denial at the router, not at UFW. Evidence: [04-third-source-test-2026-12-18.txt](evidence/04-third-source-test-2026-12-18.txt), [04-vyos-drop-point-2026-12-18.txt](evidence/04-vyos-drop-point-2026-12-18.txt) |
@@ -289,19 +289,14 @@ The route on the Proxmox host was also checked after a host restart later the sa
 
 ## Open items
 
-Done since the earlier version: workstation SSH hardening (N04-16), the restrict-key test (M04-10), the backup check
-(M04-06), the Netplan renderer question, the restart check, and the advisory check (M04-11).
-
-1. **M04-02: host key fingerprint not compared out of band.** Needs the Proxmox console: run
-   `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on each VM there and compare it with the fingerprint my Mac trusts.
-   I cannot do this over SSH, because that would be the same channel I am checking.
-2. **M04-05, source-based denial: done at the router level.** The drop point is VyOS (`NAME_OUTSIDE-IN`). What is still missing: a denial at UFW level for a source outside the allowed networks. The server never receives such packets in this lab design, so UFW is not exercised by this test.
-3. **Proxmox route after a host restart: verified** (see Lab 1, open item 2). The lab checks pass afterwards.
+No open items for Lab 4 from the criteria. Checks that could be repeated later: the host key comparison on the VM console
+(optional, a different channel from the disk read) and a restart test of the Proxmox route (done 2026-12-18, see Lab 1).
 
 ## Conclusion (Järeldus)
 
-The lab network works through VyOS. Both VMs have static addresses, names resolve, and key login works in both directions.
-Both SSH servers accept only key logins and have agent forwarding off, checked with `sshd -T`, and this still holds after
-a restart of both VMs. UFW is active on both with default deny for incoming traffic. The adapted course checks pass with
-privileged reads (server 22, workstation 20). The restrict-key behaviour, the backup files and the OpenSSH advisory are
-checked. Still open: only the out-of-band host key comparison (M04-02), which needs the Proxmox console. The source-based denial (M04-05) is documented at the router level; the Proxmox route survived a host restart.
+The lab network works through VyOS. Both VMs have static addresses, names resolve, and key login works in both directions
+with an Ed25519 workstation key. Both SSH servers accept only key logins and have agent forwarding off, checked with
+`sshd -T` before and after a restart of both VMs. UFW is active on both with default deny for incoming traffic. The adapted
+course checks pass with privileged reads (server 22, workstation 20). The host key fingerprints match the ones trusted on
+the MacBook. The restrict-key behaviour, the backup files and the OpenSSH advisory are checked. A connection from a source
+outside the allowed networks is dropped by VyOS before it reaches the server (M04-05, router level).

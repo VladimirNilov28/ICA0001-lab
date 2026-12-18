@@ -234,7 +234,7 @@ VMs (VyOS first); the workstation VM did not start at boot and needed a manual s
 1. **Backup of the workstation (VM 102): not done, decided not needed.** The server is backed up; the workstation is not.
 2. **Proxmox route after a host restart: verified (2026-12-18).** I restarted the Proxmox host. The route came back from the
    `post-up` line in `/etc/network/interfaces`, and the lab checks passed afterwards. Evidence: `01-proxmox-host-reboot-2026-12-18.txt`.
-3. **Single-adapter layout (K04, K09):** the instructor approved it verbally. There is no written record, so it stays a documented deviation.
+3. **Single-adapter layout (K04, K09):** accepted as a documented deviation. Each VM has one adapter on the lab bridge, and VyOS is the only gateway instead of a second NAT adapter. The instructor approved this verbally; there is no written record.
 
 ## Conclusion (Järeldus)
 
@@ -243,4 +243,4 @@ images match the published SHA-256 values, and the checksum file has a good GPG 
 have been restarted; the baseline checks pass after the restarts. The workstation uses an Ed25519 key (K13). The server has
 an independent backup whose SHA-256 matches on the MacBook, and a test copy of it boots to the login prompt. The Proxmox
 route survives a host restart. Still open: a backup of the workstation (not needed for this course by my decision) and the
-instructor's written approval of the single-adapter layout (verbal only so far).
+documented deviation: the single-adapter layout with VyOS as the gateway (verbal approval only).

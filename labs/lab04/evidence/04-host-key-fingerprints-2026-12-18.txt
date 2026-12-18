@@ -1,0 +1,19 @@
+M04-02: ED25519 host key fingerprints compared outside the SSH connection, 2026-12-18.
+
+Method: the console was not used. On the Proxmox host I made a read-only thin snapshot of each VM's system disk
+(lvcreate -s), mapped its partitions with kpartx, mounted the root filesystem with 'ro,noload', and read
+/etc/ssh/ssh_host_ed25519_key.pub from disk. Then I unmounted, removed the mappings and the snapshots.
+The VMs kept running; their original volumes were not changed.
+
+Reference: the fingerprints the MacBook trusted at the first connection (~/.ssh/known_hosts, ED25519 entries).
+
+Server (ubuntu-server, 10.10.0.9)
+  from disk:        SHA256:693RYpGeKYP8Mn+KWORPxuDZBvrhqeNWuYtRyJnS7ek  (ED25519)
+  trusted on Mac:   SHA256:693RYpGeKYP8Mn+KWORPxuDZBvrhqeNWuYtRyJnS7ek  -> equal
+
+Workstation (ubuntu-client, 10.10.0.10)
+  from disk:        SHA256:gHlXtdQIlQOBM0Xmczjb4rpHfTTvJ8afmbUpAmSeS/k  (ED25519)
+  trusted on Mac:   SHA256:gHlXtdQIlQOBM0Xmczjb4rpHfTTvJ8afmbUpAmSeS/k  -> equal
+
+What this shows: the host keys that the MacBook trusted are the keys stored on each VM's disk. It does not
+show the console-based check; if the instructor wants the check done on the VM console, it is still open.
