@@ -129,11 +129,14 @@ On 2026-12-18 `apt list --upgradable` showed 10 packages on the server and 50 on
 
 ### 8. SSH keys
 
-The criteria ask for an Ed25519 key. My instructor approved RSA verbally for this lab, so I used RSA. There is no written record of that approval.
+The criteria ask for an Ed25519 key. I first used RSA, because the instructor approved it verbally. On 2026-12-18 I
+switched the workstation to Ed25519 anyway: `id_ed25519_ica0001`.
+The new key was added to the server's `authorized_keys`, login with it was tested, then the RSA key was removed from the
+server and its key pair moved out of `~/.ssh`. The RSA key is refused now.
 
-- Workstation → server: an RSA key pair on the workstation. Its public part is in the server account's `authorized_keys`.
-  Key login from the workstation to the server works (checked 2026-12-18).
-- Server → workstation: a second RSA key pair. Key login works (checked 2026-12-18).
+- Workstation → server: an Ed25519 key pair on the workstation. Its public part is in the server account's `authorized_keys`.
+  Key login works (checked 2026-12-18); the RSA key is no longer accepted.
+- Server → workstation: an RSA key pair, used only for the reverse direction. The criteria do not cover it. Key login works (checked 2026-12-18).
 - Permissions: `~/.ssh` is 700 on both, the private keys and `authorized_keys` are 600.
 
 The server also has an Ed25519 key for the Proxmox host. That key is not the lab key.
@@ -175,7 +178,7 @@ system, because its network was disconnected. The workstation (VM 102) has no ba
 | 8 | Package integrity | `dpkg --audit` | Clean on both, before and after the upgrade (2026-12-18) | K10 |
 | 9 | Pending updates | `apt list --upgradable` | Before: server 10, workstation 50. After full-upgrade and autoremove: 0 on both (2026-12-18) | K10 |
 | 10 | OpenSSH server | `dpkg-query`, `apt-cache policy`, `systemctl`, `ss -lnt` | `1:10.2p1-2ubuntu3.8` installed and candidate from `resolute-updates`; sshd active, listens on TCP 22 (2026-12-18) | K12 |
-| 11 | Key files | `ssh-keygen -lf`, `stat` | Workstation key accepted by server; modes 700 and 600 (2026-12-18) | K13 (RSA, approved) |
+| 11 | Key files | `ssh-keygen -lf`, `stat` | Ed25519 workstation key accepted by server, old RSA key refused; modes 700 and 600 (2026-12-18) | K13 (Ed25519, checked 2026-12-18) |
 | 12 | Course script, original file from the archive | `ssh HOST 'bash -s' < 01-labor-paigaldus-ja-algseis.sh` | Server: stops at line 71, `EVIDENCE_ROOT: unbound variable` (2026-12-18). Workstation: same, plus FAIL "key is not Ed25519" | K14 |
 | 13 | Course script, repo copy (adapted), via pytest | `pytest remote --target server --lab 1` | Server PASS 15 / WARN 0 / FAIL 0 (2026-12-18) | K14 |
 | 14 | Course script, repo copy (adapted), via pytest | `pytest remote --target client --lab 1` | Workstation PASS 14 / WARN 0 / FAIL 0 (2026-12-18) | K14 |
@@ -187,7 +190,7 @@ system, because its network was disconnected. The workstation (VM 102) has no ba
 Adaptations to the course script (repo copy). Each one is a deviation from the original and is recorded here:
 
 - The `EVIDENCE_ROOT` block is removed. The original stops with `unbound variable` under `set -u` when that variable is empty.
-- The key check accepts `ssh-rsa` as well as Ed25519, because the instructor approved RSA.
+- The key check accepts `ssh-rsa` as well as Ed25519. It is no longer needed after the switch to Ed25519, and I left it in place.
 - The workstation settings use `ROLE=workstation`, which the script expects.
 
 ## Evidence
@@ -213,7 +216,7 @@ Files are in [evidence/](evidence/). Personal identifiers and key fingerprints a
 | Proxmox could not reach the VMs | `ip route show`, `ping` from Proxmox | No route to 10.10.0.0/24 | DHCP reservation for VyOS WAN, route via it on Proxmox | Ping from Proxmox, 0% loss (recorded earlier, not repeated) |
 | Server address changed after restart | `ip -br address` | DHCP gave `.11` instead of `.9` | Static address in Lab 4 | `ens18` on `10.10.0.9/24` (2026-12-18) |
 | Original course script stopped | Run output | `EVIDENCE_ROOT` not set and `set -u` | Adapted copy removes the block. Not tested: set `EVIDENCE_ROOT=` empty in the run environment | Repo copy PASS (2026-12-18) |
-| Workstation key rejected by the course check | Run output | Check requires Ed25519 | Check accepts RSA (approved by instructor) | Client PASS 14 (2026-12-18) |
+| Workstation key rejected by the course check | Run output | Check requires Ed25519 | Switched the workstation key to Ed25519 | Client PASS 14 with the Ed25519 key (2026-12-18) |
 | Workstation role unknown | WARN in run output | `ROLE=client` in the settings file | `ROLE=workstation` in the local settings | Client WARN 0 (2026-12-18) |
 
 ## What I learned
@@ -231,12 +234,13 @@ VMs (VyOS first); the workstation VM did not start at boot and needed a manual s
 1. **Backup of the workstation (VM 102): not done, decided not needed.** The server is backed up; the workstation is not.
 2. **Proxmox route after a host restart: verified (2026-12-18).** I restarted the Proxmox host. The route came back from the
    `post-up` line in `/etc/network/interfaces`, and the lab checks passed afterwards. Evidence: `01-proxmox-host-reboot-2026-12-18.txt`.
-3. **RSA key (K13) and the single-adapter layout (K04, K09):** the instructor approved both verbally. There is no written record, so these stay documented deviations.
+3. **Single-adapter layout (K04, K09):** the instructor approved it verbally. There is no written record, so it stays a documented deviation.
 
 ## Conclusion (Järeldus)
 
 Both VMs run Ubuntu 26.04.1 LTS with UEFI, correct hostnames and a working lab network through VyOS. The installation
 images match the published SHA-256 values, and the checksum file has a good GPG signature. Both VMs are fully updated and
-have been restarted; the baseline checks pass after the restart. The server has an independent backup whose SHA-256 matches
-on the MacBook, and a test copy of it boots to the login prompt. Still open: a backup of the workstation (not needed for this course by my decision), and the instructor's written approval of the RSA key and the single-adapter layout (verbal only so far).
-after a host restart, and the instructor's written approval of the RSA key and the single-adapter layout.
+have been restarted; the baseline checks pass after the restarts. The workstation uses an Ed25519 key (K13). The server has
+an independent backup whose SHA-256 matches on the MacBook, and a test copy of it boots to the login prompt. The Proxmox
+route survives a host restart. Still open: a backup of the workstation (not needed for this course by my decision) and the
+instructor's written approval of the single-adapter layout (verbal only so far).

@@ -84,10 +84,10 @@ from the system's own `/etc/hosts` entry. That is the normal Ubuntu mapping for 
 
 ### 3. SSH keys in both directions
 
-- Workstation → server: an RSA key pair on the workstation, public part in the server account's `authorized_keys`.
-- Server → workstation: a second RSA key pair, public part in the workstation account's `authorized_keys`.
+- Workstation → server: an Ed25519 key pair on the workstation (`id_ed25519_ica0001`), public part in the server account's `authorized_keys`.
+- Server → workstation: an RSA key pair, public part in the workstation account's `authorized_keys`. The criteria do not cover this direction.
 
-RSA was approved by the instructor for this lab (criterion N04-09 names an Ed25519 key; the approval covers the key type only).
+The first workstation key was RSA, approved verbally by the instructor. On 2026-12-18 I replaced it with Ed25519, which is what criterion N04-09 names. The RSA key was removed from `authorized_keys`, and the old key pair was moved out of `~/.ssh`.
 
 Check on 2026-12-18 from a new session:
 
@@ -179,7 +179,7 @@ On 2026-12-18 I created a test source outside the networks the server's UFW allo
 - Proxmox bridge `vmbr2` with no physical port, address `172.16.99.1/24`, added to `/etc/network/interfaces` (backup on the
   host). `ip_forward` was already on.
 - VM 103 `alpine-source`: Alpine Linux 3.23.8 cloud image (SHA-512 checked against the published value), 1 vCPU,
-  512 MiB, address `172.16.99.10/24`, gateway `172.16.99.1`. It was stopped after the test; the disk is kept.
+  512 MiB, address `172.16.99.10/24`, gateway `172.16.99.1`. After the test I removed the VM (purge) and the bridge `vmbr2`.
 
 Results and the reasoning are in the M04-05 row of the checks table and in the evidence file.
 
@@ -212,7 +212,7 @@ client PASS 16 / WARN 4.
 | N04-06 | `sshd -t` exit 0 | Exit 0 on both |
 | N04-07 | Listener on the SSH port | `0.0.0.0:22` and `[::]:22` on both |
 | N04-08 | Root login | `permitrootlogin prohibit-password` on both |
-| N04-09 | Workstation key in `authorized_keys` | Yes, the RSA key of `<client-user>` on the server (approved RSA) |
+| N04-09 | Workstation key in `authorized_keys` | Yes, the Ed25519 key of `<client-user>` on the server (2026-12-18). The old RSA key is refused |
 | N04-10 | Ownership and modes | Home 750, `.ssh` 700, `authorized_keys` 600, owner = account |
 | N04-11 | UFW active, default deny incoming | Yes, both |
 | N04-12 | SSH rule with source, TCP, port | Server: `22/tcp ALLOW IN 10.10.0.0/24`, plus management. Workstation: same pattern |
