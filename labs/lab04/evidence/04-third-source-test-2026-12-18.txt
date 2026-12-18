@@ -21,6 +21,6 @@ Where the packets stop:
 - tcpdump on the server, interface ens18, filter "host 172.16.99.10": 0 packets in 14 s.
 - /var/log/ufw.log on the server: 0 lines with SRC=172.16.99.10.
 
-Conclusion: the connection from the outside source fails before it reaches the server. The drop happens between the
-Proxmox host and the server, most likely in VyOS (no access to VyOS configuration to confirm). The UFW denial itself
-is therefore NOT observed in the log; the test shows that a connection from another network does not succeed.
+Conclusion: the connection from the outside source fails before it reaches the server. The drop point is the VyOS router:
+its WAN-to-LAN chain accepts only the Proxmox LAN address (see 04-vyos-drop-point-2026-12-18.txt). The source-based denial
+is therefore at the router, not at UFW; UFW's own log stays empty for this source because the packets never arrive.

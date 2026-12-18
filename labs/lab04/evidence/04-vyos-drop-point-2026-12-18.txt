@@ -1,0 +1,18 @@
+Drop point for the third-source test (M04-05), read on VyOS 2026.10.01 over SSH with the 'vyos' alias on the Proxmox host.
+Only the firewall part of the configuration is copied here; passwords and keys are left out.
+
+Interfaces: eth0 = WAN (192.168.88.150, DHCP), eth1 = LAN (10.10.0.1/24)
+Routes: default via 192.168.88.1 (WAN); 10.10.0.0/24 dev eth1
+
+Forward path for traffic from WAN to the lab network (nft, 2026-12-18):
+    ip daddr @N_NET-INSIDE-v4 iifname @I_WAN counter packets 231 jump NAME_OUTSIDE-IN   (ipv4-FWD-filter-100)
+Chain NAME_OUTSIDE-IN:
+    ip saddr <proxmox-lan> counter packets 207 accept                                  (ipv4-NAM-OUTSIDE-IN-10)
+    counter packets 24 drop                                                             (NAM-OUTSIDE-IN default-action drop)
+
+Reading: a SYN from 172.16.99.10 (third source) goes through the WAN side of the router, matches no accept rule and is
+dropped by the default action of NAME_OUTSIDE-IN. The only accepted source is the Proxmox LAN address, which is why the
+MacBook sessions (routed through the Proxmox host) work. The server never receives the packet, which matches the
+0-packet capture on ens18 and the empty UFW log.
+
+Test traffic counted in the 24 drops: TCP 22 and TCP 80 retries from the Alpine VM and two ICMP echo requests.
