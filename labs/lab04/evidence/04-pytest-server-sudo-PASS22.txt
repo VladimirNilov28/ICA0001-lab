@@ -2,14 +2,14 @@
 target:      server
 script:      scripts/checks/04-network-ssh/network-firewall-ssh-check.sh
 mode:        bundle
-started:     2026-12-18T02:54:44+00:00
-duration_s:  0.38
+started:     2026-12-18T03:14:53+00:00
+duration_s:  0.39
 exit_status: 0
 status:      PASS
 summary:     PASS: remote exit status 0
 --- stdout ---
 ICA0001 04-vork-tulemüür-ja-ssh enesekontroll
-Aeg: 2026-12-18T02:54:44+00:00
+Aeg: 2026-12-18T03:14:53+00:00
 Masin: ubuntu-server | kasutaja: <admin-user>
 Raport: /tmp/<run>/state/ica0001/reports/04-vork-tulemüür-ja-ssh-latest.txt
 

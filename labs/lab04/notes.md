@@ -64,8 +64,9 @@ Check on 2026-12-18:
 - Server: `ens18` UP, `10.10.0.9/24`, default via `10.10.0.1` (proto static).
 - Workstation: `ens18` UP, `10.10.0.10/24`, default via `10.10.0.1` (proto static).
 - Workstation has two other Netplan files: `00-installer-config.yaml.bak` (not read by Netplan) and
-  `01-network-manager-all.yaml`, which sets `renderer: NetworkManager` for the whole system. The static address works with
-  both files present. I did not test which renderer owns `ens18`, so I note it as an open question.
+  `01-network-manager-all.yaml`, which sets `renderer: NetworkManager` for the whole system. Check on 2026-12-18:
+  NetworkManager manages `ens18` through the connection `netplan-ens18`; `networkctl` reports the same link as unmanaged
+  for systemd-networkd. So NetworkManager is the active renderer for this interface.
 
 ### 2. Name resolution (VyOS DNS)
 
@@ -127,9 +128,11 @@ passwordauthentication no
 allowagentforwarding no
 ```
 
-**The workstation is not hardened.** `sshd -T` on the workstation shows `passwordauthentication yes` and
-`allowagentforwarding yes`. The criteria focus on the server, so I did not change it. I decide whether to close it: key login
-to the workstation works, so the change is low-risk (Open items).
+**The workstation is hardened too (2026-12-18).** Before the change `sshd -T` on the workstation showed `passwordauthentication yes`
+and `allowagentforwarding yes`. I added `/etc/ssh/sshd_config.d/00-ica0001-lab.conf` with the same two lines as the server,
+ran `sshd -t` (exit 0) and reloaded the service. After that `sshd -T` shows `passwordauthentication no` and
+`allowagentforwarding no`. A new key login from the MacBook worked immediately afterwards. I kept the backup of
+`sshd_config` and `sshd_config.d` under `/root/` on the workstation. Output: [evidence/04-client-hardening-2026-12-18.txt](evidence/04-client-hardening-2026-12-18.txt).
 
 ### 5. UFW
 
@@ -167,7 +170,7 @@ not from the upstream number alone. I did not review the individual security adv
   need a second hop.
 - `restrict` in `authorized_keys` disables agent and port forwarding, PTY and `~/.ssh/rc` for that key.
 
-`ssh -G ica-server` on the Mac reports `forwardagent no`. I did not test restrict on a separate key: **NOT RUN**.
+`ssh -G ica-server` on the Mac reports `forwardagent no`. The restrict behaviour itself I tested on a temporary key (M04-10 below).
 
 ## Checks and results (Kontrollimine)
 
@@ -179,9 +182,11 @@ not from the upstream number alone. I did not review the individual security adv
 | client | PASS 20, WARN 0, FAIL 0 |
 
 Without `--sudo-check` the same copy reports WARN for UFW and `sshd` (a normal user cannot read them). Those WARN lines
-are the reason I use the privileged read. The adapted script differs from the course original in three places:
-`run_privileged` for `ufw` and `sshd` (only with `--sudo-check`), `ROLE=server` prints INFO instead of a self-login test,
-and the client uses its own key file (`-i`). Original run, unprivileged, 2026-12-18: server PASS 16 / WARN 5,
+are the reason I use the privileged read. The adapted script differs from the course original in four places:
+`run_privileged` for `ufw` and `sshd` (only with `--sudo-check`); `ROLE=server` prints INFO instead of a self-login test;
+the workstation uses its own key file (`-i`); and that key condition accepts `ROLE=workstation` as well as `ROLE=client`.
+The last change was needed because the Lab 1 check requires `ROLE=workstation`, and with `ROLE=client` removed the key
+from the Lab 4 check, which then failed (see Problems and fixes). Original run, unprivileged, 2026-12-18: server PASS 16 / WARN 5,
 client PASS 16 / WARN 4.
 
 ### Criteria N04 (script and manual, read-only checks 2026-12-18)
@@ -203,7 +208,7 @@ client PASS 16 / WARN 4.
 | N04-13 | Local TCP answers | `timeout 3 bash -c '</dev/tcp/127.0.0.1/22'` opens on both |
 | N04-14 | Unexpected failed units | 0 loaded failed units on both |
 | N04-15 | OpenSSH package full version and candidate | Shown in section 6 |
-| N04-16 | Effective `AllowAgentForwarding` on the server | `no`. The workstation is `yes`, see Open items |
+| N04-16 | Effective `AllowAgentForwarding` on the server | `no` on the server; `no` on the workstation too after the change (2026-12-18) |
 
 ### Manual criteria M04
 
@@ -214,11 +219,11 @@ client PASS 16 / WARN 4.
 | M04-03 | Test from a new session on the workstation | Done 2026-12-18 (SSH_OK, new session, key) |
 | M04-04 | Allowed path works from the workstation | TCP 22 opens, key SSH succeeds (2026-12-18) |
 | M04-05 | Denied path | Partly. From the workstation, TCP 80 on the server times out after 8 s while TCP 22 on the same route succeeds. That is the firewall dropping the packet. A test from a **different source network** is **NOT RUN**: there is no third network in the lab |
-| M04-06 | Way back | Backups of the Netplan and SSH config exist (recorded earlier). Restoring one of them was **NOT RUN** |
+| M04-06 | Way back | Backups checked on copies (2026-12-18): saved server `sshd_config` passes `sshd -t -f`, saved workstation `sshd_config` passes too, Netplan backups parse as YAML, live server config equals its saved copy. I did not restore a live file, so this shows the backups are usable, not a full restore drill. Output: [evidence/04-restore-test-2026-12-18.txt](evidence/04-restore-test-2026-12-18.txt) |
 | M04-07 | Fault diagnosis | Described in Problems and fixes |
 | M04-08 | Evidence safety | Evidence here is sanitized (placeholders, no keys, no passwords) |
 | M04-09 | `ssh -A` risk | Explained in section 7 |
-| M04-10 | Restrict key test | **NOT RUN** |
+| M04-10 | Restrict key test | Done 2026-12-18 with a temporary key, then removed. The normal command works; `ssh -A` gives no agent socket on the server; local port forwarding is refused (`administratively prohibited`), so no data reaches the tunnel; pty allocation is refused. Output: [evidence/04-restrict-key-test-2026-12-18.txt](evidence/04-restrict-key-test-2026-12-18.txt) |
 | M04-11 | Package version reading | Section 6 |
 
 ### Restart check
@@ -235,7 +240,10 @@ The Proxmox route to 10.10.0.0/24 is not verified after a Proxmox restart either
 | `04-client-to-server-allowed.txt` | Workstation reaches server TCP 22 and logs in with the key from a new session | Source-based denial (M04-05) |
 | `04-client-to-server-denied-port80.txt` | TCP 80 on the server is dropped (timeout) on the same route | That source-based rules work |
 | `04-server-to-client-reverse.txt` | Reverse key login works | |
-| `04-pytest-server-sudo-PASS22.txt`, `04-pytest-client-sudo-PASS20.txt` | Adapted course checks with privileged reads pass | Criteria the script does not test (M04-x, restart, restrict) |
+| `04-pytest-server-sudo-PASS22.txt`, `04-pytest-client-sudo-PASS20.txt` | Adapted course checks with privileged reads pass (2026-12-18, after the fixes above) | Criteria the script does not test (M04-02, M04-05 source-based, restart) |
+| `04-client-hardening-2026-12-18.txt` | The workstation SSH change: script output with `sshd -t`, reload and the effective values, plus a new key session | That the change survives a reboot |
+| `04-restrict-key-test-2026-12-18.txt` | Restrict key behaves as described in section M04-10, and the key was removed afterwards | Anything beyond these four cases |
+| `04-restore-test-2026-12-18.txt` | Saved configs are valid copies (checked on copies, no live restore) | A full restore of a live file |
 
 ## Problems and fixes
 
@@ -246,6 +254,7 @@ The Proxmox route to 10.10.0.0/24 is not verified after a Proxmox restart either
 | Password login still on after `PasswordAuthentication no` | `sshd -T`, `ls /etc/ssh/sshd_config.d/` | Cloud-init drop-in loads first and wins | `00-ica0001-lab.conf` sorts before it | `passwordauthentication no` (2026-12-18) |
 | Course check WARN on password and agent forwarding | Course check output | Same as above | Same fix on the server | Server PASS 22 (2026-12-18) |
 | Course check WARN "key not reachable" on the workstation | Run output | Script did not pass the lab key with `-i` | Repo copy uses the configured key file | Client PASS 20 (2026-12-18) |
+| Key check WARN on the workstation again, after the Lab 1 role change | `pytest remote --target client --lab 4 --sudo-check`, WARN, reproduced twice | Lab 1 needs `ROLE=workstation`; the Lab 4 key condition only matched `ROLE=client`, so no `-i` was passed | Condition accepts both roles | Client PASS 20 (2026-12-18) |
 
 ## What I learned
 
@@ -256,20 +265,26 @@ The Proxmox route to 10.10.0.0/24 is not verified after a Proxmox restart either
 
 ## Open items
 
-1. Workstation SSH: close password login and agent forwarding, as on the server (needs my approval; key login works).
-2. M04-02: compare the server's host key fingerprint in the Proxmox console with the one my Mac trusts.
-3. M04-05: source-based denial needs a third network; without one, I document the port-based test as the evidence I have.
-4. M04-06: restore one saved Netplan or SSH config from its backup and re-check.
-5. M04-10: create a separate key with `restrict` and test that a normal command works and forwarding does not.
-6. Restart check (N04 restart section): restart the server and re-run the checks. Needs my approval; it drops SSH for a few minutes.
-7. Proxmox route to 10.10.0.0/24: check it after a Proxmox restart.
-8. Workstation has `01-network-manager-all.yaml` with `renderer: NetworkManager`. Decide which renderer owns `ens18`.
-9. Advisory review of the OpenSSH revision (M04-11): NOT RUN.
+Done since the first version of this note: workstation SSH hardening (N04-16), the restrict-key test (M04-10),
+the backup check (M04-06), and the Netplan renderer question (NetworkManager is active).
+
+1. **M04-02: host key fingerprint not compared out of band.** Needs the Proxmox console: run
+   `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on each VM there and compare it with the fingerprint my Mac trusts.
+   I cannot do this over SSH, because that would be the same channel I am checking.
+2. **M04-05, source-based denial: not done.** A test from a source outside 10.10.0.0/24 and the management network needs
+   a third network, which the lab does not have. The port-based denial test (TCP 80 dropped, TCP 22 on the same route open)
+   is the evidence I have.
+3. **Restart check (N04 section "after a reboot"): not done.** A reboot of the server drops SSH for a few minutes.
+   I will do it only after confirmation, then re-run the self-check and the manual checks.
+4. **Proxmox route to 10.10.0.0/24 after a Proxmox restart: not verified** (see Lab 1, open item 3).
+5. **M04-11, advisory review: not done.** Checking the Ubuntu security notices for the package revision
+   `1:10.2p1-2ubuntu3.8` is still open.
 
 ## Conclusion (Järeldus)
 
 The lab network works through VyOS. Both VMs have static addresses, names resolve, and key login works in both directions.
-The server accepts only key logins and has agent forwarding off, verified with `sshd -T`. UFW is active on both with default
-deny for incoming traffic. The adapted course checks pass with privileged reads (server 22, workstation 20).
-Open items: workstation SSH hardening, the out-of-band host key check, the source-based denial test, the restrict-key test,
-and the restart and persistence checks.
+Both SSH servers accept only key logins and have agent forwarding off, checked with `sshd -T`. UFW is active on both with
+default deny for incoming traffic. The adapted course checks pass with privileged reads (server 22, workstation 20).
+The restrict-key behaviour and the backup files are checked. Still open: the out-of-band host key comparison (M04-02),
+the source-based denial test (M04-05, needs a third network), the restart check, the Proxmox route persistence, and the
+advisory review of the OpenSSH revision (M04-11).

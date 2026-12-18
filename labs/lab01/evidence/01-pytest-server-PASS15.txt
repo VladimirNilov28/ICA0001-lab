@@ -2,21 +2,21 @@
 target:      server
 script:      scripts/checks/01-baseline/system-baseline-check.sh
 mode:        bundle
-started:     2026-12-18T02:55:12+00:00
-duration_s:  0.28
+started:     2026-12-18T03:14:28+00:00
+duration_s:  0.46
 exit_status: 0
 status:      PASS
 summary:     PASS: remote exit status 0
 --- stdout ---
 ICA0001 01-labor-paigaldus-ja-algseis enesekontroll
-Aeg: 2026-12-18T02:55:13+00:00
+Aeg: 2026-12-18T03:14:28+00:00
 Masin: ubuntu-server | kasutaja: <admin-user>
 Raport: /tmp/<run>/state/ica0001/reports/01-labor-paigaldus-ja-algseis-latest.txt
 
 PASS  kontrollsätted loeti failist /tmp/<run>/kontrollsatted.conf
 PASS  Ubuntu alus: Ubuntu 26.04.1 LTS
 PASS  Alglaadimise identifikaator on loetav: 4437c53f…
-PASS  Süsteemi tööaeg: up 10 hours, 12 minutes
+PASS  Süsteemi tööaeg: up 10 hours, 31 minutes
 PASS  masinanimi on määratud: ubuntu-server
 PASS  masinanimi vastab rollile 'server': ubuntu-server
 PASS  juurfailisüsteem: /dev/mapper/ubuntu--vg-ubuntu--lv ext4 /

@@ -101,7 +101,7 @@ if [ "$ROLE" = server ]; then
 elif [ -n "$SERVER_LAB_IP" ] && [ -n "$SSH_USER" ] && [[ "$SSH_PORT" =~ ^[0-9]+$ ]]; then
     if have timeout; then
         ssh_identity_args=()
-        if [ "$ROLE" = client ] && [[ "$SSH_PUBLIC_KEY" == *.pub ]]; then
+        if { [ "$ROLE" = client ] || [ "$ROLE" = workstation ]; } && [[ "$SSH_PUBLIC_KEY" == *.pub ]]; then
             identity_file="${SSH_PUBLIC_KEY%.pub}"
             if [ -r "$identity_file" ]; then
                 ssh_identity_args=(-i "$identity_file" -o IdentitiesOnly=yes)

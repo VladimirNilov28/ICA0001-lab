@@ -1,0 +1,6 @@
+Restrict-key test on ubuntu-server (temporary ed25519 key with 'restrict' prefix in authorized_keys; key removed afterwards).
+1) normal command:            exit 0, output NORMAL_COMMAND_OK ubuntu-server
+2) agent forwarding (-A):     session runs, no SSH_AUTH_SOCK socket on the server (NO_AGENT_SOCKET)
+3) local port forward -L:     ssh client rejects the channel: 'channel 2: open failed: administratively prohibited'; no data through the tunnel
+4) pty (-tt):                 'PTY allocation request failed on channel 0' (restrict disables pty)
+Cleanup: authorized_keys restored from its copy; 3 lines, 0 restrict-test entries.

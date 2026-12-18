@@ -1,0 +1,13 @@
+Change on ubuntu-client (sshd drop-in), made with sudo; backup of sshd_config and sshd_config.d kept under /root on the host.
+Script output:
+
+SSHD_T_OK
+active
+active
+permitrootlogin prohibit-password
+passwordauthentication no
+allowagentforwarding no
+backup=/root/ica0001-ssh-backup-client-20261218
+
+New SSH session after reload (key login from the MacBook):
+NEW_SESSION_OK ubuntu-client <client-user>

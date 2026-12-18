@@ -1,0 +1,6 @@
+Restore test on copies only (no live config changed).
+Server: saved sshd_config from /root/ica0001-ssh-backup-20261218 copied to a temp dir and checked with 'sshd -t -f': exit 0.
+Server: live /etc/ssh/sshd_config is identical to that saved copy (diff exit 0).
+Client: saved sshd_config from /root/ica0001-ssh-backup-client-20261218 checked with 'sshd -t -f': exit 0.
+Client: saved drop-in directory exists and was empty before the change (no earlier drop-in).
+Netplan backups parse as YAML on both hosts (server /root/00-installer-config.yaml.pre-static-20261217; client /etc/netplan/00-installer-config.yaml.bak).

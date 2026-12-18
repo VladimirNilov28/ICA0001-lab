@@ -54,8 +54,10 @@ Both match the published values:
 cc8a95cde20f6ced61a322420de00f10cc3c90ced545daa46cb9c1a117f1d927  ubuntu-26.04.1-live-server-amd64.iso
 ```
 
-I also checked the `SHA256SUMS` signature with `gpg --verify` on the Mac (after `brew install gnupg coreutils`).
-I did not save that output, so the signature check is **NOT RUN as evidence**. It needs to be repeated and saved.
+I also checked the `SHA256SUMS` signature on 2026-12-18. `gpg` was not installed on the Mac until that day, so I installed
+`gnupg` with Homebrew, imported the Ubuntu CD Image signing key (ID `843938DF228D22F7B3742BC0D94AA3F0EFE21092`) and ran
+`gpg --verify`. Result: `Good signature`. The warning that the key is not certified by a trusted signature is expected:
+I did not add the key to a trust list. Output: [evidence/01-gpg-verify-SHA256SUMS.txt](evidence/01-gpg-verify-SHA256SUMS.txt).
 
 ### 2. Proxmox installation
 
@@ -118,9 +120,12 @@ On both guests I refreshed the package index and ran `apt full-upgrade` and `apt
 Server: 159 upgrades and 8 new packages, 5 unused packages removed, kernel `7.0.0-48-generic`, then a reboot.
 Workstation: 5 security updates installed.
 
-**Current state (2026-12-18): not clean.** `apt list --upgradable` shows 10 packages on the server and 50 on the
-workstation. These are newer updates than the ones I installed earlier. They have to be installed and recorded again
-(Open items).
+On 2026-12-18 `apt list --upgradable` showed 10 packages on the server and 50 on the workstation. I ran
+`apt-get update`, `apt-get full-upgrade` (with `--force-confdef --force-confold`, so no configuration prompt) and
+`apt-get autoremove` on both. Server: 14 packages upgraded, 0 removed. Workstation: 54 upgraded, 0 removed. Afterwards
+`apt list --upgradable` shows 0 on both, `dpkg --audit` is clean, and no reboot-required flag is set. Both run kernel
+`7.0.0-48-generic`. Output: [evidence/01-upgrade-server-2026-12-18.txt](evidence/01-upgrade-server-2026-12-18.txt),
+[evidence/01-upgrade-client-2026-12-18.txt](evidence/01-upgrade-client-2026-12-18.txt).
 
 ### 8. SSH keys
 
@@ -151,20 +156,21 @@ not RAM. Backup is planned for Lab 6 only if the instructor accepts that; otherw
 | # | Check | Command or source | Result (date) | Criterion |
 |---|---|---|---|---|
 | 1 | ISO SHA-256 | `sha256sum` on Proxmox storage | Both match the published values (recorded in this session) | K02 (partly) |
-| 2 | ISO signature | `gpg --verify SHA256SUMS.gpg SHA256SUMS` | NOT RUN as evidence (output not saved) | K02 |
+| 2 | ISO signature | `gpg --verify SHA256SUMS.gpg SHA256SUMS` | Good signature from the Ubuntu CD Image key (2026-12-18) | K02 |
 | 3 | UEFI on both VMs | `test -d /sys/firmware/efi` | Yes on both (2026-12-18) | K05 |
 | 4 | OS and hostname | `hostnamectl`, `/etc/os-release` | `ubuntu-server` and `ubuntu-client`, Ubuntu 26.04.1 LTS, kernel 7.0.0-48-generic (2026-12-18) | K06 |
 | 5 | Disks and root FS | `findmnt /`, `lsblk` | Server: EFI 1 GiB, `/boot` 2 GiB, LVM root ext4 10.5 GiB. Workstation: EFI 1 GiB, root ext4 38.9 GiB on `/dev/sda2` (2026-12-18) | K07 |
 | 6 | Interfaces and routes | `ip -br address`, `ip route` | `ens18` UP, `10.10.0.9/24` and `10.10.0.10/24`, default via `10.10.0.1` (2026-12-18) | K08, K09 |
 | 7 | Failed units | `systemctl --failed` | 0 on both (2026-12-18) | K11 |
-| 8 | Package integrity | `dpkg --audit` | Clean on both (2026-12-18) | K10 (partly) |
-| 9 | Pending updates | `apt list --upgradable` | Server 10, workstation 50 (2026-12-18). **Open** | K10 |
+| 8 | Package integrity | `dpkg --audit` | Clean on both, before and after the upgrade (2026-12-18) | K10 |
+| 9 | Pending updates | `apt list --upgradable` | Before: server 10, workstation 50. After full-upgrade and autoremove: 0 on both (2026-12-18) | K10 |
 | 10 | OpenSSH server | `dpkg-query`, `apt-cache policy`, `systemctl`, `ss -lnt` | `1:10.2p1-2ubuntu3.8` installed and candidate from `resolute-updates`; sshd active, listens on TCP 22 (2026-12-18) | K12 |
 | 11 | Key files | `ssh-keygen -lf`, `stat` | Workstation key accepted by server; modes 700 and 600 (2026-12-18) | K13 (RSA, approved) |
 | 12 | Course script, original file from the archive | `ssh HOST 'bash -s' < 01-labor-paigaldus-ja-algseis.sh` | Server: stops at line 71, `EVIDENCE_ROOT: unbound variable` (2026-12-18). Workstation: same, plus FAIL "key is not Ed25519" | K14 |
 | 13 | Course script, repo copy (adapted), via pytest | `pytest remote --target server --lab 1` | Server PASS 15 / WARN 0 / FAIL 0 (2026-12-18) | K14 |
 | 14 | Course script, repo copy (adapted), via pytest | `pytest remote --target client --lab 1` | Workstation PASS 14 / WARN 0 / FAIL 0 (2026-12-18) | K14 |
 | 15 | Restart persistence | uptime, checks after restart | Consistent with the restarts; the restart test itself was not repeated on 2026-12-18 | K15 (partly) |
+| 16 | Upgrade run | `apt-get update`, `full-upgrade`, `autoremove` on both VMs | Server 14 upgraded, workstation 54 upgraded; autoremove 0; no reboot-required flag; kernel 7.0.0-48-generic (2026-12-18) | K10 |
 
 Adaptations to the course script (repo copy). Each one is a deviation from the original and is recorded here:
 
@@ -180,7 +186,9 @@ Files are in [evidence/](evidence/). Personal identifiers and key fingerprints a
 |---|---|---|
 | `01-server-readonly-2026-12-18.txt`, `01-client-readonly-2026-12-18.txt` | Identity, firmware, disks, addresses, routes, failed units, package state and OpenSSH versions of both VMs | Package state is not clean (10 and 50 pending updates); it is a snapshot, not a restart test |
 | `01-course-script-original-run-server.txt`, `…-client.txt` | Original course script stops on `EVIDENCE_ROOT` and rejects RSA on the workstation | That the adapted copy is equal to the original |
-| `01-pytest-server-PASS15.txt`, `01-pytest-client-PASS14.txt` | Adapted course checks pass on both VMs | Criteria the script does not test (K01, K02, K16–K18, K19, K20) |
+| `01-pytest-server-PASS15.txt`, `01-pytest-client-PASS14.txt` | Adapted course checks pass on both VMs, re-run after the upgrade (2026-12-18) | Criteria the script does not test (K01, K16–K18, K19, K20) |
+| `01-gpg-verify-SHA256SUMS.txt` | The published checksum file is signed by the Ubuntu CD Image key (Good signature) | That the key is the one the instructor expects, beyond the published fingerprint |
+| `01-upgrade-server-2026-12-18.txt`, `01-upgrade-client-2026-12-18.txt` | Pending updates before and after, package counts, `dpkg --audit`, reboot-required flag, running kernel | A restart with the new kernel (not tested) |
 
 ## Problems and fixes
 
@@ -201,16 +209,22 @@ Files are in [evidence/](evidence/). Personal identifiers and key fingerprints a
 
 ## Open items
 
-1. Install the pending updates on both VMs (10 on the server, 50 on the workstation), then re-record the result. Needs my approval before I run it.
-2. Repeat the GPG signature check on the Mac and save its output.
-3. Get written confirmation of the RSA exception (K13) and the single-adapter layout (K04, K09) from the instructor.
-4. Decide the backup approach (K16–K18). Either an independent target or an agreed deferral.
-5. Verify that the Proxmox route to 10.10.0.0/24 survives a Proxmox restart. Not done.
-6. Re-run the restart test (K15) if the instructor requires a fresh check.
+Done since the first version of this note: package updates on both VMs (K10) and the GPG signature check (K02).
+
+1. **Backup (K16–K18): not done.** Needs a decision with the instructor: either an independent target for `vzdump`
+   (a second disk or a network share) or an agreed deferral to Lab 6.
+2. **Restart check (K15): not repeated.** A reboot of both VMs drops SSH for a few minutes and can change DHCP addresses.
+   I will do it only after confirmation. Afterwards I re-run the baseline checks.
+3. **Proxmox route to 10.10.0.0/24 after a Proxmox restart: not verified.** A command over Tailscale SSH to the host
+   returned the login banner instead of running, so I could not read the host's network configuration.
+   The route is still a runtime route. Making it persistent means editing the Proxmox network config, which I will do
+   only with confirmation and from the host console.
+4. **Written confirmation from the instructor** for the RSA key (K13) and the single-adapter layout (K04, K09).
 
 ## Conclusion (Järeldus)
 
-Both VMs run Ubuntu 26.04.1 LTS with UEFI, correct hostnames and a working lab network through VyOS. The installation images
-match the published hashes. The adapted course checks pass on both VMs. Two things are still open: pending updates
-(criterion K10) and backup (K16–K18, deferred). The RSA key and the single-adapter layout are deviations that depend on the
-instructor's written approval.
+Both VMs run Ubuntu 26.04.1 LTS with UEFI, correct hostnames and a working lab network through VyOS. The installation
+images match the published SHA-256 values, and the checksum file has a good GPG signature. Both VMs are fully updated
+(0 pending packages, clean `dpkg --audit`). The adapted course checks pass on both VMs. Still open: backup (K16–K18,
+deferred, needs an instructor decision), the restart check (K15), and the persistence of the Proxmox route after a
+Proxmox restart. The RSA key and the single-adapter layout are deviations that depend on the instructor's written approval.

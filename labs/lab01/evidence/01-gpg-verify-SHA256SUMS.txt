@@ -1,0 +1,13 @@
+Command: gpg --keyid-format long --verify SHA256SUMS.gpg SHA256SUMS  (gnupg 2.5.24, Homebrew)
+Key import: gpg --import cd_key.asc (downloaded from keyserver.ubuntu.com over HTTPS; keyserver port unreachable)
+
+gpg: Signature made Fri Aug 28 01:43:09 2026 EEST
+gpg:                using RSA key 843938DF228D22F7B3742BC0D94AA3F0EFE21092
+gpg: Good signature from "Ubuntu CD Image Automatic Signing Key (2012) <cdimage@ubuntu.com>" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+      843938DF228D22F7B3742BC0D94AA3F0EFE21092
+
+SHA256SUMS lines for the two lab images:
+601e30fbf5d97759367c632e2c33630665039b7e2158fd068403da3ccf1bda1f *ubuntu-26.04.1-desktop-amd64.iso
+cc8a95cde20f6ced61a322420de00f10cc3c90ced545daa46cb9c1a117f1d927 *ubuntu-26.04.1-live-server-amd64.iso
